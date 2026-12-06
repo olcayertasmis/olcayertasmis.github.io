@@ -2,7 +2,7 @@
 <html lang="en" class="scroll-smooth" prefix="og: https://ogp.me/ns#">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Olcay Ertaşmış | Game Developer & Systems Architect</title>
 
     <!-- Canonical Link -->
@@ -171,10 +171,31 @@
         }
         .arch-node {
             transition: all 0.25s ease;
-            cursor: default;
+            cursor: pointer;
         }
         .arch-node:hover {
             filter: drop-shadow(0 0 10px rgba(52, 211, 153, 0.65));
+        }
+        .arch-node.is-active rect {
+            stroke: #34d399 !important;
+            stroke-opacity: 1 !important;
+            stroke-width: 2 !important;
+            filter: drop-shadow(0 0 12px rgba(52, 211, 153, 0.85));
+        }
+        .arch-flow-line.is-boosted {
+            stroke-width: 3;
+            filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.9));
+            animation-duration: 0.45s;
+        }
+
+        /* ScrollSpy Active Nav & Dock */
+        .nav-link.is-active {
+            color: #34d399;
+        }
+        .dock-link.is-active {
+            color: #34d399;
+            background: rgba(16, 185, 129, 0.12);
+            border-radius: 0.75rem;
         }
 
         /* UNITY COLLIDER / WIREFRAME MODE */
@@ -213,6 +234,13 @@
         body.wireframe-mode .collider-dot {
             display: block !important;
         }
+        body.wireframe-mode .project-card {
+            overflow: visible !important;
+        }
+        body.wireframe-mode .project-card > div:first-child {
+            border-top-left-radius: 1.5rem;
+            border-top-right-radius: 1.5rem;
+        }
 
         body.modal-open {
             overflow: hidden;
@@ -221,10 +249,22 @@
 
         /* Vault Filter Animation */
         .vault-card {
+            content-visibility: auto;
+            contain-intrinsic-size: 1px 320px;
             transition: opacity 0.28s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
         }
         .vault-card.is-hidden {
             display: none !important;
+        }
+
+        /* Mobile Safe Area & Reduced Motion */
+        .mobile-dock {
+            bottom: max(0.85rem, env(safe-area-inset-bottom));
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .arch-flow-line, .animate-ping, .animate-pulse { animation: none !important; }
+            .reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
         }
 
         /* Scrollbar */
@@ -234,7 +274,7 @@
         ::-webkit-scrollbar-thumb:hover { background: #10b981; }
     </style>
 </head>
-<body class="relative selection:bg-emerald-500 selection:text-black pb-20 md:pb-0">
+<body class="relative selection:bg-emerald-500 selection:text-black pb-24 md:pb-0">
 
     <!-- Scroll Progress Bar -->
     <div id="scroll-progress" class="fixed top-0 left-0 h-[3px] bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-300 z-[110] transition-all duration-75" style="width: 0%; box-shadow: 0 0 12px rgba(16,185,129,0.9);"></div>
@@ -245,28 +285,28 @@
 
     <!-- Navigation Bar -->
     <nav class="fixed top-0 w-full bg-dark-950/75 backdrop-blur-xl border-b border-white/5 z-[90] transition-all duration-300">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center gap-4">
-            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center gap-2.5 group text-left shrink-0">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5 flex justify-between items-center gap-2 sm:gap-4">
+            <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex items-center gap-2 sm:gap-2.5 group text-left shrink-0">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse badge-glow"></span>
-                <span class="font-mono font-bold text-sm tracking-wider text-white group-hover:text-emerald-400 transition-colors">OLCAY.DEV</span>
+                <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white group-hover:text-emerald-400 transition-colors">OLCAY.DEV</span>
             </button>
 
             <div class="hidden md:flex items-center space-x-7 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                <a href="#about" data-i18n="nav.about" class="hover:text-emerald-400 transition-colors">About</a>
-                <a href="#skills" data-i18n="nav.arch" class="hover:text-emerald-400 transition-colors">Architecture</a>
-                <a href="#experience" data-i18n="nav.exp" class="hover:text-emerald-400 transition-colors">Experience</a>
-                <a href="#projects" data-i18n="nav.proj" class="hover:text-emerald-400 transition-colors">Projects</a>
-                <a href="#education" data-i18n="nav.edu" class="hover:text-emerald-400 transition-colors">Education</a>
+                <a href="#about" data-i18n="nav.about" data-nav-target="about" class="nav-link hover:text-emerald-400 transition-colors">About</a>
+                <a href="#skills" data-i18n="nav.arch" data-nav-target="skills" class="nav-link hover:text-emerald-400 transition-colors">Architecture</a>
+                <a href="#experience" data-i18n="nav.exp" data-nav-target="experience" class="nav-link hover:text-emerald-400 transition-colors">Experience</a>
+                <a href="#projects" data-i18n="nav.proj" data-nav-target="projects" class="nav-link hover:text-emerald-400 transition-colors">Projects</a>
+                <a href="#education" data-i18n="nav.edu" data-nav-target="education" class="nav-link hover:text-emerald-400 transition-colors">Education</a>
             </div>
 
             <!-- Action Controls: Language Switcher + Wireframe Gizmos + Command Palette -->
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5 sm:gap-2">
                 <div id="lang-switcher" class="inline-flex items-center p-0.5 rounded-lg bg-dark-850/90 border border-white/10 text-[11px] font-mono" role="group" aria-label="Language Switcher">
                     <button type="button" onclick="setLanguage('en', true)" data-lang-btn="en" class="px-2 py-1 rounded-md font-bold transition-all bg-emerald-500 text-black">EN</button>
                     <button type="button" onclick="setLanguage('tr', true)" data-lang-btn="tr" class="px-2 py-1 rounded-md font-bold transition-all text-gray-400 hover:text-white">TR</button>
                 </div>
 
-                <button id="wireframe-toggle" onclick="toggleWireframe()" data-i18n-title="nav.gizmosTitle" title="Toggle Unity Collider Gizmos" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-dark-850/90 border border-white/10 hover:border-emerald-500/50 text-[11px] font-mono text-gray-300 hover:text-emerald-400 transition-all">
+                <button id="wireframe-toggle" onclick="toggleWireframe()" data-i18n-title="nav.gizmosTitle" title="Toggle Unity Collider Gizmos" class="flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-dark-850/90 border border-white/10 hover:border-emerald-500/50 text-[11px] font-mono text-gray-300 hover:text-emerald-400 transition-all">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
                         <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
@@ -275,12 +315,12 @@
                     <span class="hidden sm:inline" data-i18n="nav.gizmos">Gizmos</span>
                 </button>
 
-                <button onclick="openCommandPalette()" data-i18n-title="nav.searchTitle" title="Quick Search (Ctrl + K)" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-dark-850/90 border border-white/10 hover:border-emerald-500/50 text-[11px] font-mono text-gray-300 hover:text-white transition-all">
+                <button onclick="openCommandPalette()" data-i18n-title="nav.searchTitle" title="Quick Search (Ctrl + K)" class="flex items-center gap-2 px-2 sm:px-2.5 py-1.5 rounded-lg bg-dark-850/90 border border-white/10 hover:border-emerald-500/50 text-[11px] font-mono text-gray-300 hover:text-white transition-all">
                     <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
                     </svg>
                     <span class="hidden sm:inline text-gray-400" data-i18n="nav.search">Search</span>
-                    <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-dark-950 border border-white/10 text-emerald-400">⌘K</kbd>
+                    <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-dark-950 border border-white/10 text-emerald-400">⌘K</kbd>
                 </button>
 
                 <a href="#contact" data-i18n="nav.contact" class="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500 hover:text-black text-xs font-mono font-bold transition-all">Contact</a>
@@ -304,22 +344,53 @@
             </div>
 
             <!-- Main Heading -->
-            <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white mb-6 leading-[1.05]">
+            <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight text-white mb-6 leading-[1.05]">
                 OLCAY <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-emerald-500">ERTAŞMIŞ</span>
             </h1>
 
-            <p data-i18n-html="hero.tagline" class="text-lg sm:text-xl md:text-2xl text-gray-300 font-medium max-w-2xl mx-auto mb-8 leading-relaxed">
+            <p data-i18n-html="hero.tagline" class="text-base sm:text-xl md:text-2xl text-gray-300 font-medium max-w-2xl mx-auto mb-8 leading-relaxed">
                 Computer Engineer crafting <span class="text-white font-semibold">high-performance systems</span>, clean game architectures, and scalable live mobile games.
             </p>
 
             <!-- Hero Interactive CTA Row -->
-            <div class="flex flex-wrap justify-center items-center gap-3 mb-12">
-                <a href="#projects" data-i18n="hero.ctaProjects" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs sm:text-sm transition-all shadow-[0_0_25px_rgba(16,185,129,0.35)] hover:shadow-[0_0_35px_rgba(16,185,129,0.55)] hover:-translate-y-0.5">
+            <div class="relative z-30 flex flex-wrap justify-center items-center gap-2.5 sm:gap-3 mb-12">
+                <a href="#projects" data-i18n="hero.ctaProjects" class="px-5 sm:px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs sm:text-sm transition-all shadow-[0_0_25px_rgba(16,185,129,0.35)] hover:shadow-[0_0_35px_rgba(16,185,129,0.55)] hover:-translate-y-0.5">
                     Explore Shipped Titles →
                 </a>
-                <button onclick="openCommandPalette()" class="px-5 py-3 rounded-xl bg-dark-850/90 hover:bg-dark-800 text-gray-200 border border-white/10 hover:border-emerald-500/40 font-mono font-semibold text-xs sm:text-sm transition-all flex items-center gap-2">
+
+                <div class="relative" data-cv-dropdown>
+                    <button type="button" onclick="toggleCvMenu('hero-cv-menu', event)" aria-haspopup="true" aria-expanded="false" class="px-4 sm:px-5 py-3 rounded-xl bg-dark-850/90 hover:bg-dark-800 text-gray-200 border border-white/10 hover:border-emerald-500/40 font-mono font-semibold text-xs sm:text-sm transition-all flex items-center gap-2">
+                        <svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
+                        </svg>
+                        <span data-i18n="hero.ctaCv">Resume / CV</span>
+                        <svg class="w-3.5 h-3.5 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div id="hero-cv-menu" class="cv-menu hidden absolute left-1/2 -translate-x-1/2 mt-2 w-72 sm:w-80 rounded-2xl bg-dark-900/95 backdrop-blur-xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.75)] p-2 text-left z-50">
+                        <div class="flex items-center gap-1 rounded-xl hover:bg-white/5 transition-colors p-1">
+                            <a href="CV/Olcay-Ertasmis-Game-Developer-Resume.pdf" target="_blank" rel="noopener noreferrer" onclick="closeCvMenus()" class="flex-1 px-2.5 py-2">
+                                <div class="text-xs font-semibold text-white" data-i18n="cv.gameTitle">Game Developer Resume</div>
+                                <div class="text-[10px] font-mono text-emerald-400 mt-0.5" data-i18n="cv.gameSub">PDF • English</div>
+                            </a>
+                            <a href="CV/Olcay-Ertasmis-Game-Developer-Resume.pdf" download="Olcay-Ertasmis-Game-Developer-Resume.pdf" onclick="closeCvMenus()" data-i18n-title="cv.downloadTitle" title="Download PDF" class="p-2 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </a>
+                        </div>
+                        <div class="flex items-center gap-1 rounded-xl hover:bg-white/5 transition-colors p-1 mt-1 border-t border-white/5 pt-1.5">
+                            <a href="CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf" target="_blank" rel="noopener noreferrer" onclick="closeCvMenus()" class="flex-1 px-2.5 py-2">
+                                <div class="text-xs font-semibold text-white" data-i18n="cv.engTitle">Computer Engineer Resume</div>
+                                <div class="text-[10px] font-mono text-teal-400 mt-0.5" data-i18n="cv.engSub">PDF • English</div>
+                            </a>
+                            <a href="CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf" download="Olcay-Ertasmis-Computer-Engineer-Resume.pdf" onclick="closeCvMenus()" data-i18n-title="cv.downloadTitle" title="Download PDF" class="p-2 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="openCommandPalette()" class="px-4 sm:px-5 py-3 rounded-xl bg-dark-850/90 hover:bg-dark-800 text-gray-200 border border-white/10 hover:border-emerald-500/40 font-mono font-semibold text-xs sm:text-sm transition-all flex items-center gap-2">
                     <span data-i18n="hero.ctaSearch">Quick Jump</span>
-                    <kbd class="px-1.5 py-0.5 text-[10px] rounded bg-dark-950 border border-white/10 text-emerald-400">Ctrl+K</kbd>
+                    <kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-dark-950 border border-white/10 text-emerald-400">Ctrl+K</kbd>
                 </button>
             </div>
 
@@ -334,27 +405,27 @@
             </div>
 
             <!-- METRIC HUD / ANIMATED STATS RIBBON -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-14">
-                <div class="glass-panel glow-card p-6 rounded-2xl text-center" data-collider="StatHUD">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mb-14">
+                <div class="glass-panel glow-card p-4 sm:p-6 rounded-2xl text-center" data-collider="StatHUD">
+                    <div class="text-2xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
                         <span class="counter" data-target="1.5" data-decimals="1" data-suffix="M+">0</span>
                     </div>
                     <div data-i18n="stat.downloads" class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Global Downloads</div>
                 </div>
-                <div class="glass-panel glow-card p-6 rounded-2xl text-center" data-collider="StatHUD">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
+                <div class="glass-panel glow-card p-4 sm:p-6 rounded-2xl text-center" data-collider="StatHUD">
+                    <div class="text-2xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
                         <span class="counter" data-target="1" data-decimals="0" data-prefix="$" data-suffix="M+">$0</span>
                     </div>
                     <div data-i18n="stat.revenue" class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Revenue Generated</div>
                 </div>
-                <div class="glass-panel glow-card p-6 rounded-2xl text-center" data-collider="StatHUD">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
+                <div class="glass-panel glow-card p-4 sm:p-6 rounded-2xl text-center" data-collider="StatHUD">
+                    <div class="text-2xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
                         <span id="unity-years-counter" class="counter" data-target="6" data-decimals="0" data-suffix="+ Yrs">0</span>
                     </div>
                     <div data-i18n="stat.years" class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Unity & C# Domain</div>
                 </div>
-                <div class="glass-panel glow-card p-6 rounded-2xl text-center" data-collider="StatHUD">
-                    <div class="text-3xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
+                <div class="glass-panel glow-card p-4 sm:p-6 rounded-2xl text-center" data-collider="StatHUD">
+                    <div class="text-2xl sm:text-4xl font-extrabold text-emerald-400 font-mono mb-1">
                         <span class="counter" data-target="35" data-decimals="0" data-suffix="+">0</span>
                     </div>
                     <div data-i18n="stat.projects" class="text-[11px] uppercase tracking-wider text-gray-400 font-semibold">Shipped & R&D Projects</div>
@@ -387,10 +458,13 @@
 
                 <!-- Bento 1 (Large): Live Interactive Architecture Node Diagram -->
                 <div class="lg:col-span-7 glass-panel glow-card p-6 sm:p-8 rounded-3xl flex flex-col justify-between" data-collider="EventFlowGraph">
-                    <div class="mb-5">
-                        <div class="flex items-center justify-between mb-2">
+                    <div class="mb-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <span data-i18n="arch.b1Badge" class="px-2.5 py-1 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">01 • Runtime Architecture</span>
-                            <span data-i18n="arch.b1Live" class="text-[11px] font-mono text-gray-500">Live Data-Flow Simulation</span>
+                            <span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-400/90">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span data-i18n="arch.b1Live">Interactive Simulator</span>
+                            </span>
                         </div>
                         <h3 data-i18n="arch.b1Title" class="text-xl font-bold text-white">Decoupled Event-Driven Pipelines</h3>
                         <p data-i18n="arch.b1Desc" class="text-xs sm:text-sm text-gray-400 mt-1">Eliminating tight MonoBehaviour dependencies via strict EventBus, ServiceLocator, and Pooled Object lifecycles.</p>
@@ -398,7 +472,7 @@
 
                     <!-- Interactive Animated SVG Node Graph -->
                     <div class="w-full overflow-x-auto py-2">
-                        <svg viewBox="0 0 640 190" class="w-full min-w-[520px] h-auto" xmlns="http://www.w3.org/2000/svg">
+                        <svg id="arch-svg" viewBox="0 0 640 190" class="w-full min-w-[520px] h-auto select-none" xmlns="http://www.w3.org/2000/svg">
                             <defs>
                                 <linearGradient id="nodeGrad" x1="0" y1="0" x2="1" y2="1">
                                     <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
@@ -412,55 +486,87 @@
 
                             <!-- Connecting Bezier Curves -->
                             <path d="M 115 95 C 145 95, 145 95, 175 95" stroke="#1e293b" stroke-width="2" fill="none"/>
-                            <path d="M 115 95 C 145 95, 145 95, 175 95" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
+                            <path id="flow-in-bus" d="M 115 95 C 145 95, 145 95, 175 95" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
 
                             <path d="M 295 95 C 330 95, 330 45, 365 45" stroke="#1e293b" stroke-width="2" fill="none"/>
-                            <path d="M 295 95 C 330 95, 330 45, 365 45" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
+                            <path id="flow-bus-fsm" d="M 295 95 C 330 95, 330 45, 365 45" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
 
                             <path d="M 295 95 C 330 95, 330 145, 365 145" stroke="#1e293b" stroke-width="2" fill="none"/>
-                            <path d="M 295 95 C 330 95, 330 145, 365 145" stroke="#2dd4bf" stroke-width="2" fill="none" class="arch-flow-line"/>
+                            <path id="flow-bus-pool" d="M 295 95 C 330 95, 330 145, 365 145" stroke="#2dd4bf" stroke-width="2" fill="none" class="arch-flow-line"/>
 
                             <path d="M 485 45 C 510 45, 510 95, 530 95" stroke="#1e293b" stroke-width="2" fill="none"/>
-                            <path d="M 485 45 C 510 45, 510 95, 530 95" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
+                            <path id="flow-fsm-view" d="M 485 45 C 510 45, 510 95, 530 95" stroke="#34d399" stroke-width="2" fill="none" class="arch-flow-line"/>
 
                             <path d="M 485 145 C 510 145, 510 95, 530 95" stroke="#1e293b" stroke-width="2" fill="none"/>
-                            <path d="M 485 145 C 510 145, 510 95, 530 95" stroke="#38bdf8" stroke-width="2" fill="none" class="arch-flow-line"/>
+                            <path id="flow-pool-view" d="M 485 145 C 510 145, 510 95, 530 95" stroke="#38bdf8" stroke-width="2" fill="none" class="arch-flow-line"/>
+
+                            <!-- Signal Packet Dots -->
+                            <circle id="arch-sig-a" r="4.5" fill="#34d399" filter="url(#glow)" opacity="0"/>
+                            <circle id="arch-sig-b" r="4.5" fill="#38bdf8" filter="url(#glow)" opacity="0"/>
 
                             <!-- Node 1: Input -->
-                            <g class="arch-node">
+                            <g id="arch-node-input" class="arch-node" onclick="triggerArchNode('input')">
                                 <rect x="10" y="67" width="105" height="56" rx="12" fill="url(#nodeGrad)" stroke="#34d399" stroke-opacity="0.45"/>
                                 <text x="62" y="91" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10" font-weight="700">INPUT</text>
                                 <text x="62" y="108" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">Command Layer</text>
                             </g>
 
                             <!-- Node 2: EventBus -->
-                            <g class="arch-node">
+                            <g id="arch-node-bus" class="arch-node" onclick="triggerArchNode('bus')">
                                 <rect x="175" y="65" width="120" height="60" rx="12" fill="#064e3b" fill-opacity="0.4" stroke="#10b981" stroke-width="1.5" filter="url(#glow)"/>
                                 <text x="235" y="90" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="11" font-weight="700">EventBus</text>
                                 <text x="235" y="108" text-anchor="middle" fill="#34d399" font-family="JetBrains Mono" font-size="8">Zero-Alloc Structs</text>
                             </g>
 
                             <!-- Node 3A: StateMachine -->
-                            <g class="arch-node">
+                            <g id="arch-node-fsm" class="arch-node" onclick="triggerArchNode('fsm')">
                                 <rect x="365" y="17" width="120" height="56" rx="12" fill="url(#nodeGrad)" stroke="#34d399" stroke-opacity="0.45"/>
                                 <text x="425" y="41" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="10" font-weight="700">FSM / Logic</text>
                                 <text x="425" y="58" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">ServiceLocator</text>
                             </g>
 
                             <!-- Node 3B: Object Pool -->
-                            <g class="arch-node">
+                            <g id="arch-node-pool" class="arch-node" onclick="triggerArchNode('pool')">
                                 <rect x="365" y="117" width="120" height="56" rx="12" fill="url(#nodeGrad)" stroke="#38bdf8" stroke-opacity="0.45"/>
                                 <text x="425" y="141" text-anchor="middle" fill="#ffffff" font-family="JetBrains Mono" font-size="10" font-weight="700">ObjectPool</text>
                                 <text x="425" y="158" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">Memory Budget</text>
                             </g>
 
                             <!-- Node 4: Live View / UI -->
-                            <g class="arch-node">
+                            <g id="arch-node-view" class="arch-node" onclick="triggerArchNode('view')">
                                 <rect x="530" y="67" width="100" height="56" rx="12" fill="url(#nodeGrad)" stroke="#34d399" stroke-opacity="0.45"/>
                                 <text x="580" y="91" text-anchor="middle" fill="#6ee7b7" font-family="JetBrains Mono" font-size="10" font-weight="700">VIEW / UI</text>
                                 <text x="580" y="108" text-anchor="middle" fill="#94a3b8" font-family="JetBrains Mono" font-size="8">60 FPS Render</text>
                             </g>
                         </svg>
+                    </div>
+
+                    <!-- Interactive Event Trigger Bar -->
+                    <div class="flex flex-wrap items-center gap-2 mt-2">
+                        <button type="button" data-sim-btn="fireball" onclick="triggerArchSim('fireball')" class="sim-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[11px] font-mono font-semibold hover:bg-emerald-500/25 transition-all">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span data-i18n="arch.simFireball">Cast Fireball</span>
+                        </button>
+                        <button type="button" data-sim-btn="gold" onclick="triggerArchSim('gold')" class="sim-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-950/90 border border-white/10 text-gray-300 hover:border-amber-400/50 hover:text-amber-300 text-[11px] font-mono font-semibold transition-all">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                            <span data-i18n="arch.simGold">Collect Gold</span>
+                        </button>
+                        <button type="button" data-sim-btn="remote" onclick="triggerArchSim('remote')" class="sim-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-dark-950/90 border border-white/10 text-gray-300 hover:border-sky-400/50 hover:text-sky-300 text-[11px] font-mono font-semibold transition-all">
+                            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                            <span data-i18n="arch.simRemote">Live A/B Flag</span>
+                        </button>
+                    </div>
+
+                    <!-- Compact Unity Runtime Console Output -->
+                    <div class="mt-3 rounded-xl bg-dark-950/90 border border-white/10 p-3 font-mono">
+                        <div class="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-white/5 text-[10px]">
+                            <span data-i18n="arch.consoleTitle" class="text-gray-400 uppercase tracking-wider font-semibold">Unity Runtime Console</span>
+                            <div class="flex items-center gap-1.5">
+                                <span id="arch-gc-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold">0 B GC</span>
+                                <span id="arch-ms-pill" class="px-1.5 py-0.5 rounded bg-dark-900 border border-white/10 text-gray-400">0.08ms</span>
+                            </div>
+                        </div>
+                        <div id="arch-console-lines" class="space-y-1 text-[10px] sm:text-[11px] leading-snug text-gray-300 min-h-[54px]"></div>
                     </div>
 
                     <div class="flex flex-wrap gap-1.5 mt-4">
@@ -551,7 +657,7 @@
                 <!-- 1. Happy Center (CURRENT) -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-emerald-400 ring-4 ring-emerald-500/20 shadow-[0_0_12px_rgba(52,211,153,0.9)]"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9 border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.08)]" data-collider="JobCard_Active">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8 border border-emerald-500/30 shadow-[0_0_30px_rgba(16,185,129,0.08)]" data-collider="JobCard_Active">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -584,7 +690,7 @@
                 <!-- 2. GamesMrkt -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-dark-800 border-2 border-emerald-400 transition-all"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9" data-collider="JobCard">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8" data-collider="JobCard">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -623,7 +729,7 @@
                 <!-- 3. Egerobot -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-dark-800 border-2 border-emerald-400/60 transition-all"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9" data-collider="JobCard">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8" data-collider="JobCard">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -646,7 +752,7 @@
                 <!-- 4. Omicron Game -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-dark-800 border-2 border-emerald-400/60 transition-all"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9" data-collider="JobCard">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8" data-collider="JobCard">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -669,7 +775,7 @@
                 <!-- 5. Yaclo Games -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-dark-800 border-2 border-emerald-400/60 transition-all"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9" data-collider="JobCard">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8" data-collider="JobCard">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -700,7 +806,7 @@
                 <!-- 6. Hunel Games -->
                 <div class="relative">
                     <span class="timeline-node absolute -left-[22px] sm:-left-[30px] top-10 w-3.5 h-3.5 rounded-full bg-dark-800 border-2 border-emerald-400/60 transition-all"></span>
-                    <div class="glass-panel glow-card rounded-3xl p-7 sm:p-9" data-collider="JobCard">
+                    <div class="glass-panel glow-card rounded-3xl p-5 sm:p-8" data-collider="JobCard">
                         <div class="flex flex-col md:flex-row gap-7 items-start">
                             <div class="w-full md:w-1/3 flex gap-4 items-start">
                                 <div class="w-14 h-14 rounded-2xl bg-dark-950 border border-white/10 flex items-center justify-center font-bold text-xl text-emerald-400 overflow-hidden shrink-0 shadow-lg">
@@ -741,16 +847,16 @@
 
                 <!-- Card: My Arcade Center v2 -->
                 <div class="project-card glass-panel glow-card tilt-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col" onclick="openModal('modal-arcadev2')" data-collider="FeaturedTile">
-                    <div class="h-64 overflow-hidden bg-dark-950 relative">
+                    <div class="h-52 sm:h-64 overflow-hidden bg-dark-950 relative">
                         <img src="Images/MyArcadeCenterV2/cover.jpg" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=My+Arcade+Center+v2'" alt="My Arcade Center v2" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 flex flex-wrap gap-2">
                             <span data-i18n="feat.ac2.badge" class="bg-blue-600/90 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-white shadow-md">500K+ Downloads</span>
                             <span class="bg-dark-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">GamesMrkt</span>
                         </div>
                     </div>
-                    <div class="p-8 flex flex-col flex-grow">
+                    <div class="p-5 sm:p-8 flex flex-col flex-grow">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">My Arcade Center v2</h3>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">My Arcade Center v2</h3>
                             <span class="text-xs font-mono text-gray-500">2024–2025</span>
                         </div>
                         <p data-i18n="feat.ac2.desc" class="text-gray-400 text-sm leading-relaxed mb-6 flex-grow">
@@ -764,39 +870,43 @@
 
                 <!-- Card: My Arcade Center -->
                 <div class="project-card glass-panel glow-card tilt-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col" onclick="openModal('modal-arcade')" data-collider="FeaturedTile">
-                    <div class="h-64 overflow-hidden bg-dark-950 relative">
+                    <div class="h-52 sm:h-64 overflow-hidden bg-dark-950 relative">
                         <img src="Images/MyArcadeCenter/cover.jpg" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=My+Arcade+Center'" alt="My Arcade Center" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 flex flex-wrap gap-2">
                             <span data-i18n="feat.ac1.badge" class="bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-white shadow-md">1M+ Downloads | $1M+ Rev</span>
                             <span class="bg-dark-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">GamesMrkt</span>
                         </div>
                     </div>
-                    <div class="p-8 flex flex-col flex-grow">
+                    <div class="p-5 sm:p-8 flex flex-col flex-grow">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">My Arcade Center</h3>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">My Arcade Center</h3>
                             <span class="text-xs font-mono text-gray-500">2023–2025</span>
                         </div>
                         <p data-i18n="feat.ac1.desc" class="text-gray-400 text-sm leading-relaxed mb-6 flex-grow">
                             Massive hit arcade idle game. Integrated dynamic Remote Config parameters and solely directed the WebGL cross-platform optimization pipeline.
                         </p>
-                        <div class="flex items-center justify-between pt-4 border-t border-white/5">
+                        <div class="flex items-center justify-between gap-2 pt-4 border-t border-white/5">
                             <span data-i18n="feat.cta" class="text-xs font-mono font-semibold text-emerald-400 group-hover:translate-x-1 transition-transform">Inspect Architecture & Media →</span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-mono font-bold text-emerald-300 shrink-0">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span data-i18n="feat.ac1.playable">Playable WebGL</span>
+                            </span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Card: Planet Explorer -->
                 <div class="project-card glass-panel glow-card tilt-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col" onclick="openModal('modal-planet')" data-collider="FeaturedTile">
-                    <div class="h-64 overflow-hidden bg-dark-950 relative">
+                    <div class="h-52 sm:h-64 overflow-hidden bg-dark-950 relative">
                         <img src="Images/PlanetExplorer/cover.jpg" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=Planet+Explorer'" alt="Planet Explorer" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 flex flex-wrap gap-2">
                             <span data-i18n="feat.pl.badge" class="bg-purple-600/90 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-white shadow-md">3D Mobile Arcade</span>
                             <span class="bg-dark-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">Omicron Game</span>
                         </div>
                     </div>
-                    <div class="p-8 flex flex-col flex-grow">
+                    <div class="p-5 sm:p-8 flex flex-col flex-grow">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">Planet Explorer</h3>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">Planet Explorer</h3>
                             <span data-i18n="feat.pl.date" class="text-xs font-mono text-gray-500">Sep 2022</span>
                         </div>
                         <p data-i18n="feat.pl.desc" class="text-gray-400 text-sm leading-relaxed mb-6 flex-grow">
@@ -810,16 +920,16 @@
 
                 <!-- Card: Ball Blasting -->
                 <div class="project-card glass-panel glow-card tilt-card rounded-3xl overflow-hidden cursor-pointer group flex flex-col" onclick="openModal('modal-ballblasting')" data-collider="FeaturedTile">
-                    <div class="h-64 overflow-hidden bg-dark-950 relative">
+                    <div class="h-52 sm:h-64 overflow-hidden bg-dark-950 relative">
                         <img src="Images/BallBlasting/cover.jpg" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=Ball+Blasting'" alt="Ball Blasting" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
                         <div class="absolute top-4 left-4 flex flex-wrap gap-2">
                             <span data-i18n="feat.bb.badge" class="bg-emerald-600/90 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-white shadow-md">Published Title</span>
                             <span class="bg-dark-950/85 backdrop-blur-md px-2.5 py-1 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">Yaclo Games</span>
                         </div>
                     </div>
-                    <div class="p-8 flex flex-col flex-grow">
+                    <div class="p-5 sm:p-8 flex flex-col flex-grow">
                         <div class="flex items-center justify-between mb-2">
-                            <h3 class="text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">Ball Blasting</h3>
+                            <h3 class="text-xl sm:text-2xl font-bold text-white group-hover:text-emerald-400 transition-colors">Ball Blasting</h3>
                             <span data-i18n="feat.bb.date" class="text-xs font-mono text-gray-500">Jan 2021</span>
                         </div>
                         <p data-i18n="feat.bb.desc" class="text-gray-400 text-sm leading-relaxed mb-6 flex-grow">
@@ -842,12 +952,12 @@
                     </div>
 
                     <!-- Auto-Counted Filter Bar -->
-                    <div id="vault-filters" class="flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-dark-900/90 border border-white/5 text-xs font-mono">
-                        <button onclick="filterProjects('all')" class="filter-btn active px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-bold transition-all" data-filter="all">All</button>
-                        <button onclick="filterProjects('testcase')" class="filter-btn px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="testcase">Test Cases</button>
-                        <button onclick="filterProjects('multiplayer')" class="filter-btn px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="multiplayer">Multiplayer & Sim</button>
-                        <button onclick="filterProjects('gamejam')" class="filter-btn px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="gamejam">Game Jams</button>
-                        <button onclick="filterProjects('proto')" class="filter-btn px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="proto">Prototypes</button>
+                    <div id="vault-filters" class="flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-dark-900/90 border border-white/5 text-[11px] sm:text-xs font-mono">
+                        <button onclick="filterProjects('all')" class="filter-btn active px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-bold transition-all" data-filter="all">All</button>
+                        <button onclick="filterProjects('testcase')" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="testcase">Test Cases</button>
+                        <button onclick="filterProjects('multiplayer')" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="multiplayer">Multiplayer & Sim</button>
+                        <button onclick="filterProjects('gamejam')" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="gamejam">Game Jams</button>
+                        <button onclick="filterProjects('proto')" class="filter-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-gray-400 hover:text-white transition-all" data-filter="proto">Prototypes</button>
                     </div>
                 </div>
 
@@ -944,9 +1054,9 @@
             <h2 data-i18n="footer.heading" class="text-3xl font-extrabold mb-3 text-white">Let's Build Something High-Performance</h2>
             <p data-i18n="footer.sub" class="text-gray-400 text-sm max-w-md mx-auto mb-8">Available for game architecture discussions, technical interviews, and engineering roles.</p>
 
-            <!-- One-Click Copy Email + Direct Mailto -->
-            <div class="inline-flex flex-wrap justify-center items-center gap-2.5 mb-10">
-                <button onclick="copyEmail()" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-sm transition-all shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:shadow-[0_0_35px_rgba(16,185,129,0.5)] cursor-pointer">
+            <!-- One-Click Copy Email + Direct Mailto + Resume Dropdown -->
+            <div class="relative z-30 inline-flex flex-wrap justify-center items-center gap-2.5 mb-10">
+                <button onclick="copyEmail()" class="inline-flex items-center gap-2.5 px-5 sm:px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold text-xs sm:text-sm transition-all shadow-[0_0_25px_rgba(16,185,129,0.3)] hover:shadow-[0_0_35px_rgba(16,185,129,0.5)] cursor-pointer">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                         <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
                     </svg>
@@ -957,6 +1067,34 @@
                         <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
                     </svg>
                 </a>
+                <div class="relative" data-cv-dropdown>
+                    <button type="button" onclick="toggleCvMenu('footer-cv-menu', event)" aria-haspopup="true" aria-expanded="false" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-dark-850 hover:bg-dark-800 border border-white/10 hover:border-emerald-500/40 text-gray-200 hover:text-emerald-400 font-mono font-semibold text-xs sm:text-sm transition-all">
+                        <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/>
+                        </svg>
+                        <span data-i18n="footer.ctaCv">Resume / CV</span>
+                    </button>
+                    <div id="footer-cv-menu" class="cv-menu hidden absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-72 sm:w-80 rounded-2xl bg-dark-900/95 backdrop-blur-xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.8)] p-2 text-left z-50">
+                        <div class="flex items-center gap-1 rounded-xl hover:bg-white/5 transition-colors p-1">
+                            <a href="CV/Olcay-Ertasmis-Game-Developer-Resume.pdf" target="_blank" rel="noopener noreferrer" onclick="closeCvMenus()" class="flex-1 px-2.5 py-2">
+                                <div class="text-xs font-semibold text-white" data-i18n="cv.gameTitle">Game Developer Resume</div>
+                                <div class="text-[10px] font-mono text-emerald-400 mt-0.5" data-i18n="cv.gameSub">PDF • English</div>
+                            </a>
+                            <a href="CV/Olcay-Ertasmis-Game-Developer-Resume.pdf" download="Olcay-Ertasmis-Game-Developer-Resume.pdf" onclick="closeCvMenus()" data-i18n-title="cv.downloadTitle" title="Download PDF" class="p-2 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </a>
+                        </div>
+                        <div class="flex items-center gap-1 rounded-xl hover:bg-white/5 transition-colors p-1 mt-1 border-t border-white/5 pt-1.5">
+                            <a href="CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf" target="_blank" rel="noopener noreferrer" onclick="closeCvMenus()" class="flex-1 px-2.5 py-2">
+                                <div class="text-xs font-semibold text-white" data-i18n="cv.engTitle">Computer Engineer Resume</div>
+                                <div class="text-[10px] font-mono text-teal-400 mt-0.5" data-i18n="cv.engSub">PDF • English</div>
+                            </a>
+                            <a href="CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf" download="Olcay-Ertasmis-Computer-Engineer-Resume.pdf" onclick="closeCvMenus()" data-i18n-title="cv.downloadTitle" title="Download PDF" class="p-2 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="flex justify-center space-x-8 mb-10 text-xs font-mono uppercase tracking-widest text-gray-400">
@@ -971,20 +1109,20 @@
     </main>
 
     <!-- MOBILE FLOATING GLASS DOCK -->
-    <div class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[85] w-[92%] max-w-sm bg-dark-900/85 backdrop-blur-xl border border-white/10 rounded-2xl px-3 py-2 flex items-center justify-around shadow-[0_10px_40px_rgba(0,0,0,0.65)]">
-        <a href="#about" class="flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1">
+    <div class="md:hidden mobile-dock fixed bottom-4 left-1/2 -translate-x-1/2 z-[85] w-[92%] max-w-sm bg-dark-900/85 backdrop-blur-xl border border-white/10 rounded-2xl px-2.5 py-2 flex items-center justify-around shadow-[0_10px_40px_rgba(0,0,0,0.65)]">
+        <a href="#about" data-nav-target="about" class="dock-link flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1 transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
             <span data-i18n="dock.about">About</span>
         </a>
-        <a href="#skills" class="flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1">
+        <a href="#skills" data-nav-target="skills" class="dock-link flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1 transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
             <span data-i18n="dock.arch">Arch</span>
         </a>
-        <a href="#experience" class="flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1">
+        <a href="#experience" data-nav-target="experience" class="dock-link flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1 transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
             <span data-i18n="dock.work">Work</span>
         </a>
-        <a href="#projects" class="flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1">
+        <a href="#projects" data-nav-target="projects" class="dock-link flex flex-col items-center gap-0.5 text-[10px] font-mono text-gray-400 hover:text-emerald-400 px-2 py-1 transition-colors">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
             <span data-i18n="dock.games">Games</span>
         </a>
@@ -1032,24 +1170,33 @@
 
     <!-- DYNAMIC PROJECT DETAILS MODAL -->
     <div id="dynamic-modal" class="fixed inset-0 bg-black/90 backdrop-blur-xl z-[999] hidden opacity-0 transition-opacity duration-300 overflow-y-auto" onclick="closeModal()">
-        <div class="min-h-screen px-4 text-center flex items-center justify-center py-10">
-            <div class="inline-block w-full max-w-4xl p-6 sm:p-10 my-8 text-left transition-all transform bg-dark-900 border border-white/10 shadow-[0_0_50px_rgba(16,185,129,0.15)] rounded-3xl relative" onclick="event.stopPropagation()">
-                <button onclick="closeModal()" aria-label="Close modal" class="absolute top-6 right-6 text-gray-400 hover:text-white transition-colors text-3xl font-bold w-10 h-10 flex items-center justify-center rounded-xl bg-dark-850 border border-white/5">&times;</button>
+        <div class="min-h-screen px-3 sm:px-4 text-center flex items-center justify-center py-6 sm:py-10">
+            <div class="inline-block w-full max-w-4xl p-5 sm:p-10 my-4 sm:my-8 text-left transition-all transform bg-dark-900 border border-white/10 shadow-[0_0_50px_rgba(16,185,129,0.15)] rounded-2xl sm:rounded-3xl relative" onclick="event.stopPropagation()">
+                <div class="absolute top-4 right-4 sm:top-6 sm:right-6 flex items-center gap-2">
+                    <button type="button" onclick="copyProjectLink()" data-i18n-title="modal.copyLinkTitle" title="Copy direct project link" aria-label="Copy direct project link" class="text-gray-400 hover:text-emerald-400 transition-colors w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-dark-850 border border-white/10 hover:border-emerald-500/40">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                        </svg>
+                    </button>
+                    <button onclick="closeModal()" aria-label="Close modal" class="text-gray-400 hover:text-white transition-colors text-2xl sm:text-3xl font-bold w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center rounded-xl bg-dark-850 border border-white/5">&times;</button>
+                </div>
 
                 <div>
-                    <h3 id="modal-title" class="text-2xl sm:text-4xl font-extrabold text-white mb-2 tracking-tight pr-12"></h3>
-                    <p id="modal-subtitle" class="text-emerald-400 font-mono text-xs sm:text-sm font-semibold mb-6"></p>
+                    <h3 id="modal-title" class="text-xl sm:text-4xl font-extrabold text-white mb-2 tracking-tight pr-24 sm:pr-28"></h3>
+                    <p id="modal-subtitle" class="text-emerald-400 font-mono text-xs sm:text-sm font-semibold mb-4"></p>
+                    <div id="modal-meta" class="hidden flex-wrap items-center gap-2 mb-6 pb-5 border-b border-white/5"></div>
 
-                    <div id="modal-video-container" class="aspect-video bg-black rounded-2xl mb-8 overflow-hidden hidden border border-white/10 shadow-2xl">
+                    <div id="modal-video-container" class="aspect-video bg-black rounded-2xl mb-6 sm:mb-8 overflow-hidden hidden border border-white/10 shadow-2xl">
                         <iframe id="modal-video" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                     </div>
 
-                    <div id="modal-desc" class="mb-8 leading-relaxed text-gray-300 text-sm sm:text-base space-y-4"></div>
+                    <div id="modal-desc" class="mb-6 sm:mb-8 leading-relaxed text-gray-300 text-sm sm:text-base space-y-4"></div>
                     <div id="modal-links" class="flex flex-wrap gap-3 mb-8"></div>
 
                     <div id="modal-gallery-wrapper">
                         <h4 data-i18n="modal.galleryTitle" class="text-sm font-mono font-bold uppercase tracking-wider text-gray-400 mb-4 border-b border-white/5 pb-2">Technical Visuals & In-Game Captures</h4>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="modal-gallery"></div>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4" id="modal-gallery"></div>
                     </div>
                 </div>
             </div>
@@ -1058,10 +1205,11 @@
 
     <!-- LIGHTBOX PREVIEW -->
     <div id="lightbox" class="fixed inset-0 bg-black/95 z-[1000] hidden opacity-0 transition-opacity duration-300 flex items-center justify-center backdrop-blur-md" onclick="closeLightbox()">
-        <button onclick="closeLightbox()" aria-label="Close lightbox" class="absolute top-6 right-6 text-gray-400 hover:text-white transition-colors text-4xl font-bold">&times;</button>
-        <button onclick="changeLightboxImage(-1); event.stopPropagation();" aria-label="Previous image" class="absolute left-4 sm:left-6 text-white text-4xl hover:text-emerald-400 transition-colors p-3 bg-dark-900/60 rounded-full">&lsaquo;</button>
-        <img id="lightbox-img" src="" class="max-h-[85vh] max-w-[85vw] object-contain rounded-2xl shadow-2xl border border-white/10" onclick="event.stopPropagation();" alt="Lightbox Visual">
-        <button onclick="changeLightboxImage(1); event.stopPropagation();" aria-label="Next image" class="absolute right-4 sm:right-6 text-white text-4xl hover:text-emerald-400 transition-colors p-3 bg-dark-900/60 rounded-full">&rsaquo;</button>
+        <button onclick="closeLightbox()" aria-label="Close lightbox" class="absolute top-4 right-4 sm:top-6 sm:right-6 text-gray-400 hover:text-white transition-colors text-4xl font-bold">&times;</button>
+        <button onclick="changeLightboxImage(-1); event.stopPropagation();" aria-label="Previous image" class="absolute left-2 sm:left-6 text-white text-2xl sm:text-3xl hover:text-emerald-400 transition-colors w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-dark-900/75 border border-white/10 rounded-full">&lsaquo;</button>
+        <img id="lightbox-img" src="" class="max-h-[80vh] max-w-[92vw] sm:max-h-[85vh] sm:max-w-[85vw] object-contain rounded-2xl shadow-2xl border border-white/10" onclick="event.stopPropagation();" alt="Lightbox Visual">
+        <button onclick="changeLightboxImage(1); event.stopPropagation();" aria-label="Next image" class="absolute right-2 sm:right-6 text-white text-2xl sm:text-3xl hover:text-emerald-400 transition-colors w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center bg-dark-900/75 border border-white/10 rounded-full">&rsaquo;</button>
+        <div id="lightbox-counter" class="hidden absolute bottom-5 sm:bottom-6 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-dark-900/85 border border-white/15 text-xs font-mono text-gray-200 pointer-events-none">1 / 1</div>
     </div>
 
     <!-- APPLICATION SCRIPT -->
@@ -1126,8 +1274,7 @@
                 subtitle: "Technical Assessment | May 2026",
                 desc: "A 3D mobile Action-RPG prototype developed in 48 hours. Players control a mage across an open arena, casting Fireball, Freeze, and Arcane Shield against roaming and fleeing enemies while collecting gold to upgrade damage, health, attack speed, and movement speed.",
                 videoUrl: "https://www.youtube.com/embed/2ScKMKcs5h4",
-                links: `<a href="https://github.com/olcayertasmis/NokoGamesRPGGameCase" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>
-                        <a href="https://drive.google.com/drive/folders/15twKmVNqwPVFcsKd4zLMWq2GyLPefq3i?usp=drive_link" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-dark-850 hover:bg-dark-800 text-white border border-white/10 font-mono font-bold rounded-xl text-xs transition-all shadow-md">Download Android APK</a>`,
+                links: `<a href="https://github.com/olcayertasmis/NokoGamesRPGGameCase" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>`,
                 images: ["Images/NokoRPG/ss1.jpg", "Images/NokoRPG/ss2.jpg", "Images/NokoRPG/ss3.jpg", "Images/NokoRPG/ss4.jpg", "Images/NokoRPG/ss5.jpg", "Images/NokoRPG/ss6.jpg"]
             },
             'modal-seataway': {
@@ -1164,7 +1311,7 @@
             },
             'modal-match3': {
                 title: "Match-3",
-                subtitle: "GamesMrkt Assessment | Oct 2023",
+                subtitle: "GamesMrkt Test Case | Oct 2023",
                 desc: "The hiring case study that secured my position at GamesMrkt. Focuses on matrix pattern recognition, cascading gravity drops, and zero-allocation object pooling.",
                 videoUrl: "https://www.youtube.com/embed/oMUVn1l88kM",
                 links: `<a href="https://github.com/olcayertasmis/Match-3" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>`,
@@ -1180,7 +1327,7 @@
             },
             'modal-geodash': {
                 title: "Geometry Dash",
-                subtitle: "Technical Assessment | Aug 2023",
+                subtitle: "3-Day Test Case | Aug 2023",
                 desc: "3-day technical assessment replicating rhythm-based physics and level scrolling of Geometry Dash with deterministic collision checks.",
                 videoUrl: "https://www.youtube.com/embed/OPF1Ka1ak14",
                 links: `<a href="https://github.com/olcayertasmis/Geometry-Dash-Lite-Clone" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>`,
@@ -1276,8 +1423,8 @@
             },
             'modal-savethebaby': {
                 title: "Save The Baby",
-                subtitle: "Omicron Case | Jul 2022",
-                desc: "Physics interactions and core level hazard prototype developed during Omicron Game tenure.",
+                subtitle: "Omicron Game Internship Prototype | Jul 2022",
+                desc: "Physics interactions and core level hazard prototype developed during my internship at Omicron Game.",
                 videoUrl: "https://www.youtube.com/embed/3iIpw7S2zgg",
                 links: ``,
                 images: []
@@ -1300,8 +1447,8 @@
             },
             'modal-throwing': {
                 title: "Throwing Prototype",
-                subtitle: "Technical Assessment | May 2022",
-                desc: "Internship assessment evaluating parabolic physics trajectories, drag launch calculations, and hit detection.",
+                subtitle: "Omicron Game Test Case | May 2022",
+                desc: "Omicron Game test case evaluating parabolic physics trajectories, drag launch calculations, and hit detection.",
                 videoUrl: "https://www.youtube.com/embed/cu0maG8pXwI",
                 links: `<a href="https://github.com/olcayertasmis/_Prototype_Throwing" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>`,
                 images: []
@@ -1363,9 +1510,9 @@
             { id: 'modal-yolleliho', name: 'Yolleliho', date: 'Nov 2025', badge: 'Freelance', badgeColor: 'bg-emerald-600/90', cat: 'proto', cover: 'Images/Yolleliho/cover.jpg', cta: 'Details & Media →', summary: 'Commercial freelance project involving full-cycle game development and mechanics implementation.' },
             { id: 'modal-hexaclash', name: 'Hexa Clash', date: 'Apr 2025', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/HexaClash/cover.jpg', cta: 'Details & Code →', summary: 'Fast-paced test case project focusing on Hex grid mechanics and dynamic interactions.' },
             { id: 'modal-minifarm', name: 'MiniFarm', date: 'Mar 2025', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/MiniFarm/cover.jpg', cta: 'Details & Code →', summary: 'Farming simulation prototype evaluating resource management and inventory systems.' },
-            { id: 'modal-match3', name: 'Match-3', date: 'Oct 2023', badge: 'GamesMrkt Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/Match3/cover.jpg', cta: 'Details & Code →', summary: 'The hiring test case for GamesMrkt focusing on multi-dimensional array manipulation and pooling.' },
+            { id: 'modal-match3', name: 'Match-3', date: 'Oct 2023', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/Match3/cover.jpg', cta: 'Details & Code →', summary: 'The hiring test case for GamesMrkt focusing on multi-dimensional array manipulation and pooling.' },
             { id: 'modal-shooter', name: 'Shooter Game', date: 'Aug 2023', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/ShooterGame/cover.jpg', cta: 'Details & Code →', summary: 'Fast-paced prototype focusing on responsive gunplay mechanics and cinematic camera controls.' },
-            { id: 'modal-geodash', name: 'Geometry Dash', date: 'Aug 2023', badge: '3-Day Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/GeometryDash/cover.jpg', cta: 'Details & Code →', summary: 'High-precision 3-day test case replicating rhythm-based physics and accurate scrolling loops.' },
+            { id: 'modal-geodash', name: 'Geometry Dash', date: 'Aug 2023', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/GeometryDash/cover.jpg', cta: 'Details & Code →', summary: 'High-precision 3-day test case replicating rhythm-based physics and accurate scrolling loops.' },
             { id: 'modal-painthit', name: 'Paint Hit', date: 'Jul 2023', badge: 'Published', badgeColor: 'bg-blue-600/90', cat: 'proto', cover: 'Images/PaintHit/cover.jpg', cta: 'Play Store Link →', summary: 'Addictive hypercasual game published on the Google Play Store under Yaclo Games.' },
             { id: 'modal-bootcamp', name: 'Google Bootcamp U46', date: 'Jun 2023', badge: 'Bootcamp', badgeColor: 'bg-indigo-600/90', cat: 'multiplayer', cover: 'Images/BootcampU46/cover.jpg', cta: 'Details & Media →', summary: 'Collaborative project from an intensive game development bootcamp.' },
             { id: 'modal-fishmaster', name: 'The Fish Master', date: 'Jun 2023', badge: 'Completed', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/FishMaster/cover.jpg', cta: 'Details & Code →', summary: 'Physics prototype featuring fishing mechanics and dynamic line tension algorithms.' },
@@ -1378,16 +1525,91 @@
             { id: 'modal-countmasters', name: 'CountMasters', date: 'Jan 2023', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/CountMasters/cover.jpg', cta: 'Details & Code →', summary: 'Crowd-control swarm mechanics and dynamic math-gate calculation algorithms.' },
             { id: 'modal-rts', name: 'RTS Mechanics', date: 'Nov 2022', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/RTSMechanics/cover.jpg', cta: 'Details & Code →', summary: 'Strategic marquee box unit selection, formation pathing, and agent commanding logic.' },
             { id: 'modal-magarajam', name: 'Magara Jam #5', date: 'Sep 2022', badge: 'Game Jam', badgeColor: 'bg-orange-600/90', cat: 'gamejam', cover: 'Images/MagaraJam/cover.jpg', cta: 'Details & Code →', summary: 'Creative entry produced in 72 hours for Mağara Jam #5 featuring custom combat and level design.' },
-            { id: 'modal-savethebaby', name: 'Save The Baby', date: 'Jul 2022', badge: 'Omicron Case', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/SaveTheBaby/cover.jpg', cta: 'Video & Details →', summary: 'Physics interactions and core level hazard prototype developed during Omicron Game tenure.' },
+            { id: 'modal-savethebaby', name: 'Save The Baby', date: 'Jul 2022', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/SaveTheBaby/cover.jpg', cta: 'Video & Details →', summary: 'Physics interactions and core level hazard prototype developed during my internship at Omicron Game.' },
             { id: 'modal-bridgemp', name: 'Bridge Race MP', date: 'Jun 2022', badge: 'Multiplayer', badgeColor: 'bg-indigo-600/90', cat: 'multiplayer', cover: 'Images/BridgeRaceMP/cover.jpg', cta: 'Details & Code →', summary: 'Fully networked bridge runner integrated with PlayFab matchmaking and Photon Fusion.' },
             { id: 'modal-carhyper', name: 'Car Hyper Casual', date: 'Jun 2022', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/CarHyperCasual/cover.jpg', cta: 'Video & Details →', summary: 'Reflex-based vehicle physics and arcade collision loops.' },
             { id: 'modal-atmrush', name: 'ATM Rush', date: 'May 2022', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/ATMRushClone/cover.jpg', cta: 'Details & Code →', summary: 'Reverse-engineering stacking mechanics, serpentine tail followers, and upgrade gates.' },
-            { id: 'modal-throwing', name: 'Throwing Proto', date: 'May 2022', badge: 'Omicron Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/ThrowingProto/cover.jpg', cta: 'Details & Code →', summary: 'Internship assessment evaluating parabolic physics trajectories and drag launch math.' },
+            { id: 'modal-throwing', name: 'Throwing Proto', date: 'May 2022', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/ThrowingProto/cover.jpg', cta: 'Details & Code →', summary: 'Omicron Game test case evaluating parabolic physics trajectories and drag launch math.' },
             { id: 'modal-bridgerace', name: 'Bridge Race Proto', date: 'Apr 2022', badge: 'Prototype', badgeColor: 'bg-gray-600/90', cat: 'proto', cover: 'Images/BridgeRaceProto/cover.jpg', cta: 'Details & Code →', summary: 'NavMesh AI competitor logic collecting resources and building pathways procedurally.' },
             { id: 'modal-zindhu', name: 'Zindhu', date: 'Feb 2022', badge: 'Game Jam', badgeColor: 'bg-orange-600/90', cat: 'gamejam', cover: 'Images/Zindhu/cover.jpg', cta: 'Details & Info →', summary: 'Hypercasual game mechanics formulated and developed during a game jam.' },
             { id: 'modal-hellsnightmare', name: "Hell's Nightmare", date: 'Feb 2021', badge: 'Game Jam', badgeColor: 'bg-orange-600/90', cat: 'gamejam', cover: 'Images/HellsNightmare/cover.jpg', cta: 'Play on Itch.io →', summary: 'Produced in 72 hours. Features 2D/2.5D visual integration and combat loops.' },
             { id: 'modal-firstninja', name: 'First Game Ninja', date: 'Mar 2020', badge: 'Origin Game', badgeColor: 'bg-emerald-600/90', cat: 'proto', cover: 'Images/FirstGameNinja/cover.jpg', cta: 'Video & Heritage →', summary: 'The origin project where my Unity journey began. 2D platformer exploring fundamentals.', dateHighlight: true }
         ];
+
+        const projectSlugs = {
+            'modal-arcadev2': 'my-arcade-center-v2',
+            'modal-arcade': 'my-arcade-center',
+            'modal-planet': 'planet-explorer',
+            'modal-ballblasting': 'ball-blasting',
+            'modal-hunel': 'hunel-qa',
+            'modal-nokorpg': 'noko-rpg',
+            'modal-seataway': 'seat-away',
+            'modal-yolleliho': 'yolleliho',
+            'modal-hexaclash': 'hexa-clash',
+            'modal-minifarm': 'mini-farm',
+            'modal-match3': 'match-3',
+            'modal-shooter': 'shooter-game',
+            'modal-geodash': 'geometry-dash',
+            'modal-painthit': 'paint-hit',
+            'modal-bootcamp': 'bootcamp-u46',
+            'modal-fishmaster': 'the-fish-master',
+            'modal-netcode': 'netcode-ngo',
+            'modal-colorchange': 'color-change',
+            'modal-zigzag': 'zigzag',
+            'modal-egerobot': 'safety-simulator',
+            'modal-armed': 'ar-medicine-quiz',
+            'modal-countmasters': 'count-masters',
+            'modal-rts': 'rts-mechanics',
+            'modal-magarajam': 'magara-jam-5',
+            'modal-savethebaby': 'save-the-baby',
+            'modal-bridgemp': 'bridge-race-mp',
+            'modal-atmrush': 'atm-rush',
+            'modal-throwing': 'throwing-proto',
+            'modal-bridgerace': 'bridge-race-proto',
+            'modal-zindhu': 'zindhu',
+            'modal-hellsnightmare': 'hells-nightmare',
+            'modal-carhyper': 'car-hyper-casual',
+            'modal-myplatform': 'my-platform',
+            'modal-firstninja': 'first-game-ninja'
+        };
+        const slugToProjectId = Object.fromEntries(Object.entries(projectSlugs).map(([k, v]) => [v, k]));
+
+        const projectMeta = {
+            'modal-arcadev2': { roleEn: 'Game Developer • Systems & Live-Ops', roleTr: 'Oyun Geliştirici • Sistem & Live-Ops', stack: ['Unity', 'C#', 'Nakama Server', 'Satori Flags', 'Map Editor'] },
+            'modal-arcade': { roleEn: 'Game Developer • Core & WebGL Lead', roleTr: 'Oyun Geliştirici • Çekirdek & WebGL', stack: ['Unity', 'C#', 'Firebase Remote Config', 'WebGL', 'Mobile'] },
+            'modal-planet': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', 'Enemy AI', 'Mobile 3D'] },
+            'modal-ballblasting': { roleEn: 'Solo Indie Developer', roleTr: 'Bağımsız Geliştirici', stack: ['Unity', 'C#', 'Google Play Services', 'AdMob', 'IAP'] },
+            'modal-hunel': { roleEn: 'QA & Test Lead', roleTr: 'QA & Test Lideri', stack: ['QA Operations', 'Bug Tracking', 'Steam / PC'] },
+            'modal-nokorpg': { roleEn: 'Solo Gameplay & Systems Prototype', roleTr: 'Tek Kişilik Gameplay Prototipi', stack: ['C#', 'Action-RPG', 'Skills & Upgrades', 'Mobile'] },
+            'modal-seataway': { roleEn: 'Architecture Assessment', roleTr: 'Mimari Değerlendirme', stack: ['Unity', 'C#', 'EventBus', 'Observer Pattern', 'SOLID'] },
+            'modal-yolleliho': { roleEn: 'Freelance Game Developer', roleTr: 'Freelance Oyun Geliştirici', stack: ['Unity', 'C#', 'Physics', 'Full-Cycle'] },
+            'modal-hexaclash': { roleEn: 'Systems Assessment', roleTr: 'Sistem Değerlendirmesi', stack: ['Unity', 'C#', 'Hex Grid Math', 'Puzzle'] },
+            'modal-minifarm': { roleEn: 'Systems Assessment', roleTr: 'Sistem Değerlendirmesi', stack: ['Unity', 'C#', 'JSON Save/Load', 'Inventory'] },
+            'modal-match3': { roleEn: 'Technical Hiring Case', roleTr: 'İşe Alım Test Case', stack: ['Unity', 'C#', 'Object Pooling', '2D Matrix'] },
+            'modal-shooter': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Gunplay', 'Camera Feel'] },
+            'modal-geodash': { roleEn: '3-Day Speed Prototype', roleTr: '3 Günlük Hız Prototipi', stack: ['Unity', 'C#', 'Rhythm Physics', 'Collision'] },
+            'modal-painthit': { roleEn: 'Solo Indie Developer', roleTr: 'Bağımsız Geliştirici', stack: ['Unity', 'C#', 'AdMob Mediation', 'Google Play'] },
+            'modal-bootcamp': { roleEn: 'Unity Developer (Team Sprint)', roleTr: 'Unity Geliştirici (Takım)', stack: ['Unity', 'C#', 'Team Sprint', 'Gameplay'] },
+            'modal-fishmaster': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Rope Physics', 'Hypercasual'] },
+            'modal-netcode': { roleEn: 'Multiplayer R&D', roleTr: 'Çok Oyunculu Ar-Ge', stack: ['Unity', 'C#', 'Netcode (NGO)', 'Client-Server'] },
+            'modal-colorchange': { roleEn: 'Solo Developer', roleTr: 'Tek Kişilik Proje', stack: ['Unity', 'C#', 'State Logic', 'Particles'] },
+            'modal-zigzag': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Procedural Spawning'] },
+            'modal-egerobot': { roleEn: 'Unity VR/AR Intern', roleTr: 'Unity VR/AR Stajyeri', stack: ['Unity', 'C#', '3D Simulation', 'Branching Scenarios'] },
+            'modal-armed': { roleEn: 'AR Developer', roleTr: 'AR Geliştirici', stack: ['Unity', 'C#', 'AR Foundation', '3D Education'] },
+            'modal-countmasters': { roleEn: 'Mechanics Programmer', roleTr: 'Mekanik Programcısı', stack: ['Unity', 'C#', 'Crowd Swarm', 'Math Gates'] },
+            'modal-rts': { roleEn: 'Gameplay R&D', roleTr: 'Oynanış Ar-Ge', stack: ['Unity', 'C#', 'NavMesh', 'Marquee Selection'] },
+            'modal-magarajam': { roleEn: 'Game Jam Developer (72h)', roleTr: 'Game Jam Geliştirici (72sa)', stack: ['Unity', 'C#', 'Combat', 'Level Design'] },
+            'modal-savethebaby': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', '2D/3D Physics', 'Prototyping'] },
+            'modal-bridgemp': { roleEn: 'Multiplayer Programmer', roleTr: 'Çok Oyunculu Programcı', stack: ['Unity', 'C#', 'Photon Fusion', 'PlayFab'] },
+            'modal-atmrush': { roleEn: 'Mechanics Programmer', roleTr: 'Mekanik Programcısı', stack: ['Unity', 'C#', 'Stacking Follower', 'Path'] },
+            'modal-throwing': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', 'Projectile Trajectory', 'Physics'] },
+            'modal-bridgerace': { roleEn: 'AI & Gameplay Programmer', roleTr: 'Yapay Zekâ Programcısı', stack: ['Unity', 'C#', 'NavMesh AI', 'Path Building'] },
+            'modal-zindhu': { roleEn: 'Game Jam Developer', roleTr: 'Game Jam Geliştirici', stack: ['Unity', 'C#', 'Touch Controls', 'Hypercasual'] },
+            'modal-hellsnightmare': { roleEn: 'Game Jam Developer (72h)', roleTr: 'Game Jam Geliştirici (72sa)', stack: ['Unity', 'C#', '2.5D Combat', 'Itch.io'] },
+            'modal-carhyper': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Vehicle Physics', 'Drift'] },
+            'modal-myplatform': { roleEn: '2D Systems Programmer', roleTr: '2D Sistem Programcısı', stack: ['Unity', 'C#', 'Raycast Physics', 'FSM'] },
+            'modal-firstninja': { roleEn: 'Origin Indie Project', roleTr: 'İlk Unity Projesi', stack: ['Unity', 'C#', '2D Platformer', 'Game Loop'] }
+        };
 
         /* =========================================================
            1B. BILINGUAL i18n ENGINE (EN / TR)
@@ -1412,7 +1634,14 @@
                 'hero.pill': 'Production-Ready Gameplay & Systems Developer',
                 'hero.tagline': 'Computer Engineer crafting <span class="text-white font-semibold">high-performance systems</span>, clean game architectures, and scalable live mobile games.',
                 'hero.ctaProjects': 'Explore Shipped Titles →',
+                'hero.ctaCv': 'Resume / CV',
                 'hero.ctaSearch': 'Quick Jump',
+                'footer.ctaCv': 'Resume / CV',
+                'cv.gameTitle': 'Game Developer Resume',
+                'cv.gameSub': 'PDF • English',
+                'cv.engTitle': 'Computer Engineer Resume',
+                'cv.engSub': 'PDF • English',
+                'cv.downloadTitle': 'Download PDF',
                 'stat.downloads': 'Global Downloads',
                 'stat.revenue': 'Revenue Generated',
                 'stat.years': 'Unity & C# Domain',
@@ -1422,9 +1651,13 @@
                 'arch.heading': 'Core Architectural Competencies',
                 'arch.sub': 'SOLID • Zero-GC • Modular Systems',
                 'arch.b1Badge': '01 • Runtime Architecture',
-                'arch.b1Live': 'Live Data-Flow Simulation',
+                'arch.b1Live': 'Interactive Simulator',
                 'arch.b1Title': 'Decoupled Event-Driven Pipelines',
                 'arch.b1Desc': 'Eliminating tight MonoBehaviour dependencies via strict EventBus, ServiceLocator, and Pooled Object lifecycles.',
+                'arch.simFireball': 'Cast Fireball',
+                'arch.simGold': 'Collect Gold',
+                'arch.simRemote': 'Live A/B Flag',
+                'arch.consoleTitle': 'Unity Runtime Console',
                 'arch.b2Desc': 'Strict folder-to-namespace alignment, fail-fast dependency validation, and clean separation of simulation data from Unity view components.',
                 'arch.b3Badge': '02 • Live-Ops & Backend',
                 'arch.b3Title': 'Server-Driven & Multiplayer Systems',
@@ -1467,6 +1700,7 @@
                 'feat.ac2.desc': 'Production sequel featuring expanded management loops, live economy pipelines, custom map authoring tools, and Nakama server integration.',
                 'feat.ac1.badge': '1M+ Downloads | $1M+ Rev',
                 'feat.ac1.desc': 'Massive hit arcade idle game. Integrated dynamic Remote Config parameters and solely directed the WebGL cross-platform optimization pipeline.',
+                'feat.ac1.playable': 'Playable WebGL',
                 'feat.pl.badge': '3D Mobile Arcade',
                 'feat.pl.date': 'Sep 2022',
                 'feat.pl.desc': 'Full-cycle 3D mobile arcade game developed from scratch. Features strategic trap placements, custom pathfinding navigation, and responsive controls.',
@@ -1498,7 +1732,9 @@
                 'cmd.hint': '↑↓ Navigate • ↵ Select',
                 'cmd.brand': 'Unity Quick Search',
                 'cmd.empty': 'No matching project or command found.',
-                'modal.galleryTitle': 'Technical Visuals & In-Game Captures'
+                'modal.galleryTitle': 'Technical Visuals & In-Game Captures',
+                'modal.copyLinkTitle': 'Copy direct project link',
+                'modal.roleLabel': 'Role'
             },
             tr: {
                 'page.title': 'Olcay Ertaşmış | Oyun Geliştirici & Sistem Mimarı',
@@ -1515,7 +1751,14 @@
                 'hero.pill': 'Üretim Odaklı Gameplay & Sistem Geliştirici',
                 'hero.tagline': '<span class="text-white font-semibold">Yüksek performanslı sistemler</span>, temiz oyun mimarileri ve ölçeklenebilir canlı mobil oyunlar geliştiren Bilgisayar Mühendisi.',
                 'hero.ctaProjects': 'Yayınlanan Oyunları İncele →',
+                'hero.ctaCv': 'Özgeçmiş / CV',
                 'hero.ctaSearch': 'Hızlı Geçiş',
+                'footer.ctaCv': 'Özgeçmiş / CV',
+                'cv.gameTitle': 'Game Developer CV',
+                'cv.gameSub': 'PDF • İngilizce',
+                'cv.engTitle': 'Bilgisayar Mühendisi CV',
+                'cv.engSub': 'PDF • İngilizce',
+                'cv.downloadTitle': 'PDF İndir',
                 'stat.downloads': 'Küresel İndirme',
                 'stat.revenue': 'Üretilen Gelir',
                 'stat.years': 'Unity & C# Deneyimi',
@@ -1525,9 +1768,13 @@
                 'arch.heading': 'Temel Mimari Yetkinlikler',
                 'arch.sub': 'SOLID • Zero-GC • Modüler Sistemler',
                 'arch.b1Badge': '01 • Çalışma Zamanı Mimarisi',
-                'arch.b1Live': 'Canlı Veri Akışı Simülasyonu',
+                'arch.b1Live': 'Etkileşimli Simülatör',
                 'arch.b1Title': 'Ayrıştırılmış Olay Güdümlü Yapılar',
                 'arch.b1Desc': 'Sıkı MonoBehaviour bağımlılıklarını EventBus, ServiceLocator ve Object Pool yaşam döngüleriyle ortadan kaldıran mimari.',
+                'arch.simFireball': 'Fireball Fırlat',
+                'arch.simGold': 'Altın Topla',
+                'arch.simRemote': 'Canlı A/B Flag',
+                'arch.consoleTitle': 'Unity Çalışma Zamanı Konsolu',
                 'arch.b2Desc': 'Klasör-namespace uyumu, erken hata yakalayan bağımlılık doğrulaması ve simülasyon verisinin Unity görünüm bileşenlerinden net biçimde ayrıştırılması.',
                 'arch.b3Badge': '02 • Live-Ops & Backend',
                 'arch.b3Title': 'Sunucu Tabanlı & Çok Oyunculu Sistemler',
@@ -1570,6 +1817,7 @@
                 'feat.ac2.desc': 'Genişletilmiş yönetim döngüleri, canlı ekonomi hatları, özel harita editörü araçları ve Nakama sunucu entegrasyonu içeren devam oyunu.',
                 'feat.ac1.badge': '1M+ İndirme | $1M+ Gelir',
                 'feat.ac1.desc': 'Küresel başarı yakalayan arcade idle oyunu. Dinamik Remote Config parametrelerini entegre ettim ve WebGL optimizasyon sürecini tek başıma yönettim.',
+                'feat.ac1.playable': 'WebGL Oyna',
                 'feat.pl.badge': '3D Mobil Arcade',
                 'feat.pl.date': 'Eyl 2022',
                 'feat.pl.desc': 'Sıfırdan geliştirilen 3D mobil arcade oyunu. Stratejik tuzak yerleşimleri, özel yol bulma navigasyonu ve akıcı kontroller içerir.',
@@ -1601,7 +1849,9 @@
                 'cmd.hint': '↑↓ Gezin • ↵ Seç',
                 'cmd.brand': 'Unity Hızlı Arama',
                 'cmd.empty': 'Eşleşen proje veya komut bulunamadı.',
-                'modal.galleryTitle': 'Teknik Görseller & Oyun İçi Kareler'
+                'modal.galleryTitle': 'Teknik Görseller & Oyun İçi Kareler',
+                'modal.copyLinkTitle': 'Doğrudan proje bağlantısını kopyala',
+                'modal.roleLabel': 'Rol'
             }
         };
 
@@ -1655,7 +1905,7 @@
                 desc: "Kaynak envanter sistemleri, kare grid çiftçilik mantığı ve JSON tabanlı kaydet/yükle mimarisini değerlendiren çiftlik simülasyonu prototipi."
             },
             'modal-match3': {
-                subtitle: "GamesMrkt Teknik Case | Eki 2023",
+                subtitle: "GamesMrkt Test Case | Eki 2023",
                 desc: "GamesMrkt'teki pozisyonumu kazandıran işe alım çalışması. Matris desen algılama, zincirleme yerçekimi düşüşleri ve sıfır bellek ayırmalı object pooling üzerine kuruludur."
             },
             'modal-shooter': {
@@ -1663,7 +1913,7 @@
                 desc: "Akıcı silah kullanım mekanikleri, mermi fiziği ve tepkisel kamera kontrollerine odaklanan tempolu prototip."
             },
             'modal-geodash': {
-                subtitle: "Teknik Case | Ağu 2023",
+                subtitle: "3 Günlük Test Case | Ağu 2023",
                 desc: "Deterministik çarpışma kontrolleriyle Geometry Dash'in ritim tabanlı fiziğini ve seviye kaydırma mekaniğini yeniden üreten 3 günlük teknik değerlendirme."
             },
             'modal-painthit': {
@@ -1711,8 +1961,8 @@
                 desc: "Mağara Jam #5 için 72 saatte üretilen, özel savaş mekanikleri ve seviye tasarımı içeren yaratıcı jam oyunu."
             },
             'modal-savethebaby': {
-                subtitle: "Omicron Case | Tem 2022",
-                desc: "Omicron Game sürecinde geliştirilen fizik etkileşimleri ve temel seviye tehlike prototipi."
+                subtitle: "Omicron Game Staj Prototipi | Tem 2022",
+                desc: "Omicron Game stajım sırasında geliştirdiğim fizik etkileşimleri ve temel seviye tehlike prototipi."
             },
             'modal-bridgemp': {
                 subtitle: "Çok Oyunculu | Haz 2022",
@@ -1723,8 +1973,8 @@
                 desc: "Yığın toplama mekanikleri, yılankavi takipçi kuyruğu ve yükseltme kapılarının tersine mühendislik çalışması."
             },
             'modal-throwing': {
-                subtitle: "Teknik Case | May 2022",
-                desc: "Parabolik fizik yörüngelerini, sürükle-bırak fırlatma matematiğini ve isabet algılamayı değerlendiren staj case çalışması."
+                subtitle: "Omicron Game Test Case | May 2022",
+                desc: "Parabolik fizik yörüngelerini, sürükle-bırak fırlatma matematiğini ve isabet algılamayı değerlendiren Omicron Game test case çalışması."
             },
             'modal-bridgerace': {
                 subtitle: "Yapay Zekâ Prototipi | Nis 2022",
@@ -1758,9 +2008,9 @@
             'modal-yolleliho': { date: 'Kas 2025', badge: 'Freelance', cta: 'Detay & Medya →', summary: 'Uçtan uca oyun geliştirme ve mekanik uygulamasını içeren ticari freelance projesi.' },
             'modal-hexaclash': { date: 'Nis 2025', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Altıgen grid mekanikleri ve dinamik etkileşimlere odaklanan tempolu test case projesi.' },
             'modal-minifarm': { date: 'Mar 2025', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Kaynak yönetimi ve envanter sistemlerini değerlendiren çiftlik simülasyonu prototipi.' },
-            'modal-match3': { date: 'Eki 2023', badge: 'GamesMrkt Case', cta: 'Detay & Kod →', summary: 'Çok boyutlu dizi işleme ve object pooling odaklı GamesMrkt işe alım case çalışması.' },
+            'modal-match3': { date: 'Eki 2023', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Çok boyutlu dizi işleme ve object pooling odaklı GamesMrkt işe alım case çalışması.' },
             'modal-shooter': { date: 'Ağu 2023', badge: 'Prototip', cta: 'Detay & Kod →', summary: 'Tepkisel silah mekanikleri ve sinematik kamera kontrollerine odaklanan tempolu prototip.' },
-            'modal-geodash': { date: 'Ağu 2023', badge: '3 Günlük Case', cta: 'Detay & Kod →', summary: 'Ritim tabanlı fizik ve hassas kaydırma döngülerini yeniden üreten 3 günlük teknik case.' },
+            'modal-geodash': { date: 'Ağu 2023', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Ritim tabanlı fizik ve hassas kaydırma döngülerini yeniden üreten 3 günlük teknik case.' },
             'modal-painthit': { date: 'Tem 2023', badge: 'Yayında', cta: 'Play Store Linki →', summary: 'Yaclo Games altında Google Play Store’da yayınlanan bağımlılık yapıcı hypercasual oyun.' },
             'modal-bootcamp': { date: 'Haz 2023', badge: 'Bootcamp', cta: 'Detay & Medya →', summary: 'Yoğun oyun geliştirme bootcamp sürecinde geliştirilen ortak takım projesi.' },
             'modal-fishmaster': { date: 'Haz 2023', badge: 'Tamamlandı', cta: 'Detay & Kod →', summary: 'Balıkçılık mekanikleri ve dinamik misina gerilim algoritmaları içeren fizik prototipi.' },
@@ -1773,11 +2023,11 @@
             'modal-countmasters': { date: 'Oca 2023', badge: 'Prototip', cta: 'Detay & Kod →', summary: 'Kalabalık kontrolü sürü mekanikleri ve dinamik matematik kapısı hesaplama algoritmaları.' },
             'modal-rts': { date: 'Kas 2022', badge: 'Prototip', cta: 'Detay & Kod →', summary: 'Kutu ile birim seçimi, formasyon yol bulma ve ajan komut mantığı çalışması.' },
             'modal-magarajam': { date: 'Eyl 2022', badge: 'Game Jam', cta: 'Detay & Kod →', summary: 'Mağara Jam #5 için 72 saatte geliştirilen, özel savaş ve seviye tasarımlı jam projesi.' },
-            'modal-savethebaby': { date: 'Tem 2022', badge: 'Omicron Case', cta: 'Video & Detay →', summary: 'Omicron Game sürecinde geliştirilen fizik etkileşimleri ve seviye tehlike prototipi.' },
+            'modal-savethebaby': { date: 'Tem 2022', badge: 'Prototip', cta: 'Video & Detay →', summary: 'Omicron Game stajım sırasında geliştirdiğim fizik etkileşimleri ve seviye tehlike prototipi.' },
             'modal-bridgemp': { date: 'Haz 2022', badge: 'Çok Oyunculu', cta: 'Detay & Kod →', summary: 'PlayFab eşleştirme ve Photon Fusion ile entegre ağ destekli köprü yarışı oyunu.' },
             'modal-carhyper': { date: 'Haz 2022', badge: 'Prototip', cta: 'Video & Detay →', summary: 'Refleks tabanlı araç fiziği ve arcade çarpışma döngüleri.' },
             'modal-atmrush': { date: 'May 2022', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Yığın toplama mekanikleri, takipçi kuyruğu ve yükseltme kapılarının yeniden kurgulanması.' },
-            'modal-throwing': { date: 'May 2022', badge: 'Omicron Case', cta: 'Detay & Kod →', summary: 'Parabolik fizik yörüngelerini ve sürükle-fırlat matematiğini ölçen staj çalışması.' },
+            'modal-throwing': { date: 'May 2022', badge: 'Test Case', cta: 'Detay & Kod →', summary: 'Parabolik fizik yörüngelerini ve sürükle-fırlat matematiğini ölçen Omicron Game test case çalışması.' },
             'modal-bridgerace': { date: 'Nis 2022', badge: 'Prototip', cta: 'Detay & Kod →', summary: 'Kaynak toplayıp prosedürel yollar inşa eden NavMesh yapay zekâ rakip mantığı.' },
             'modal-zindhu': { date: 'Şub 2022', badge: 'Game Jam', cta: 'Detay & Bilgi →', summary: 'Bir game jam sürecinde tasarlanıp geliştirilen hypercasual oyun mekanikleri.' },
             'modal-hellsnightmare': { date: 'Şub 2021', badge: 'Game Jam', cta: 'Itch.io’da Oyna →', summary: '72 saatte üretildi. 2D/2.5D görsel entegrasyon ve savaş döngüleri içerir.' },
@@ -1792,7 +2042,6 @@
                 .replace(/Play WebGL Build/g, "WebGL Sürümünü Oyna")
                 .replace(/View on Play Store →/g, "Play Store'da Gör →")
                 .replace(/View GitHub Repository →/g, "GitHub Reposunu Gör →")
-                .replace(/Download Android APK/g, "Android APK İndir")
                 .replace(/Play on Itch\.io/g, "Itch.io'da Oyna")
                 .replace(/View Code/g, "Kodu Gör");
         }
@@ -1837,6 +2086,7 @@
             filterProjects(currentVaultFilter);
             buildCommandIndex();
             bindCardInteractions();
+            renderArchConsole();
 
             const cp = document.getElementById('cmd-palette');
             if (cp && !cp.classList.contains('hidden')) {
@@ -1992,13 +2242,274 @@
         }
 
         /* =========================================================
+           2B. INTERACTIVE EVENTBUS SIMULATOR (Bento 01)
+           ========================================================= */
+        let activeArchSim = { mode: 'fireball', kind: 'preset' };
+        let archSimTimers = [];
+        let archSimFrameIds = [];
+
+        const archSimScenarios = {
+            fireball: {
+                ms: '0.08ms',
+                gc: '0 B GC',
+                sigAColor: '#34d399',
+                sigBColor: '#38bdf8',
+                nodes: ['input', 'bus', 'fsm', 'pool', 'view'],
+                flows: ['flow-in-bus', 'flow-bus-fsm', 'flow-bus-pool', 'flow-fsm-view', 'flow-pool-view'],
+                en: [
+                    { tag: '[Input]', cls: 'text-emerald-300', msg: 'OnSkillPressed(Fireball) dispatched via Command Layer' },
+                    { tag: '[EventBus]', cls: 'text-teal-300', msg: 'Publish<FireballCastEvent> (struct) -> FSM.Combat + VFXPool.Get()' },
+                    { tag: '[View/UI]', cls: 'text-sky-300', msg: 'Projectile spawned from pool • Cooldown radial synced @ 60 FPS' }
+                ],
+                tr: [
+                    { tag: '[Input]', cls: 'text-emerald-300', msg: 'OnSkillPressed(Fireball) komut katmanından tetiklendi' },
+                    { tag: '[EventBus]', cls: 'text-teal-300', msg: 'Publish<FireballCastEvent> (struct) -> FSM.Combat + VFXPool.Get()' },
+                    { tag: '[View/UI]', cls: 'text-sky-300', msg: 'Mermi havuzdan çekildi • Cooldown göstergesi 60 FPS güncellendi' }
+                ]
+            },
+            gold: {
+                ms: '0.04ms',
+                gc: '0 B GC',
+                sigAColor: '#fbbf24',
+                sigBColor: '#34d399',
+                nodes: ['input', 'bus', 'fsm', 'pool', 'view'],
+                flows: ['flow-in-bus', 'flow-bus-fsm', 'flow-bus-pool', 'flow-fsm-view', 'flow-pool-view'],
+                en: [
+                    { tag: '[LootTrigger]', cls: 'text-amber-300', msg: 'CollectGold(amount: +25) raised without MonoBehaviour coupling' },
+                    { tag: '[EventBus]', cls: 'text-emerald-300', msg: 'Publish<CurrencyChanged> -> ServiceLocator<IEconomy>.Add() + CoinPool.Release()' },
+                    { tag: '[View/UI]', cls: 'text-sky-300', msg: 'HUD wallet punch tween + upgrade affordability check refreshed' }
+                ],
+                tr: [
+                    { tag: '[LootTrigger]', cls: 'text-amber-300', msg: 'CollectGold(miktar: +25) sıkı bağımlılık olmadan tetiklendi' },
+                    { tag: '[EventBus]', cls: 'text-emerald-300', msg: 'Publish<CurrencyChanged> -> ServiceLocator<IEconomy>.Add() + CoinPool.Release()' },
+                    { tag: '[View/UI]', cls: 'text-sky-300', msg: 'HUD bakiye animasyonu ve yükseltme uygunluğu yenilendi' }
+                ]
+            },
+            remote: {
+                ms: '0.06ms',
+                gc: '0 B GC',
+                sigAColor: '#38bdf8',
+                sigBColor: '#34d399',
+                nodes: ['input', 'bus', 'fsm', 'view'],
+                flows: ['flow-in-bus', 'flow-bus-fsm', 'flow-fsm-view'],
+                en: [
+                    { tag: '[Satori/RC]', cls: 'text-sky-300', msg: 'Live flag "shop_bundle_v2 = variant_B" fetched asynchronously' },
+                    { tag: '[EventBus]', cls: 'text-emerald-300', msg: 'Publish<RemoteConfigUpdated> -> EconomyRules.ApplyVariant(B)' },
+                    { tag: '[View/UI]', cls: 'text-teal-300', msg: 'Active storefront pricing updated with zero app restart' }
+                ],
+                tr: [
+                    { tag: '[Satori/RC]', cls: 'text-sky-300', msg: '"shop_bundle_v2 = variant_B" canlı bayrağı asenkron alındı' },
+                    { tag: '[EventBus]', cls: 'text-emerald-300', msg: 'Publish<RemoteConfigUpdated> -> EconomyRules.ApplyVariant(B)' },
+                    { tag: '[View/UI]', cls: 'text-teal-300', msg: 'Mağaza fiyatları uygulama yeniden başlatılmadan güncellendi' }
+                ]
+            }
+        };
+
+        const archNodeDetails = {
+            input: {
+                ms: '0.02ms',
+                en: [
+                    { tag: '[INPUT]', cls: 'text-emerald-300', msg: 'Joystick, touch & hotkey actions converted to pure value commands' },
+                    { tag: '[DECOUPLED]', cls: 'text-gray-300', msg: 'Zero direct references to HUD, audio, or AI controllers' },
+                    { tag: '[TARGET]', cls: 'text-teal-300', msg: 'Dispatches directly into typed EventBus channels' }
+                ],
+                tr: [
+                    { tag: '[INPUT]', cls: 'text-emerald-300', msg: 'Joystick, dokunmatik ve tuş girişleri saf veri komutlarına çevrilir' },
+                    { tag: '[AYRIŞIK]', cls: 'text-gray-300', msg: 'HUD, ses veya yapay zekâ sınıflarına doğrudan referans tutmaz' },
+                    { tag: '[HEDEF]', cls: 'text-teal-300', msg: 'Komutları doğrudan tip güvenli EventBus kanallarına iletir' }
+                ]
+            },
+            bus: {
+                ms: '0.03ms',
+                en: [
+                    { tag: '[EVENTBUS]', cls: 'text-emerald-300', msg: 'Value-type struct events eliminate heap allocations during combat' },
+                    { tag: '[SAFETY]', cls: 'text-teal-300', msg: 'Explicit subscribe/unsubscribe lifecycle prevents leaked handlers' },
+                    { tag: '[FAN-OUT]', cls: 'text-sky-300', msg: 'Routes simultaneous updates to Logic FSM and ObjectPool' }
+                ],
+                tr: [
+                    { tag: '[EVENTBUS]', cls: 'text-emerald-300', msg: 'Struct tabanlı olaylar savaş döngüsünde bellek tahsisini sıfırlar' },
+                    { tag: '[GÜVENLİK]', cls: 'text-teal-300', msg: 'Abone yaşam döngüsü kontrolleri sızıntı ve null hatalarını önler' },
+                    { tag: '[DAĞITIM]', cls: 'text-sky-300', msg: 'Olayları eşzamanlı olarak FSM ve ObjectPool katmanlarına iletir' }
+                ]
+            },
+            fsm: {
+                ms: '0.04ms',
+                en: [
+                    { tag: '[FSM/LOGIC]', cls: 'text-emerald-300', msg: 'Explicit state transitions (Idle, Patrol, Attack, Flee) guard invariants' },
+                    { tag: '[SERVICES]', cls: 'text-teal-300', msg: 'Fail-fast ServiceLocator resolves IEconomy & IAudio dependencies' },
+                    { tag: '[DETERMINISM]', cls: 'text-gray-300', msg: 'Pure C# rules remain testable outside Unity scenes' }
+                ],
+                tr: [
+                    { tag: '[FSM/MANTIK]', cls: 'text-emerald-300', msg: 'Net durum geçişleri (Idle, Patrol, Attack, Flee) tutarlılığı korur' },
+                    { tag: '[SERVİSLER]', cls: 'text-teal-300', msg: 'ServiceLocator, IEconomy ve IAudio bağımlılıklarını erken doğrular' },
+                    { tag: '[TEST]', cls: 'text-gray-300', msg: 'Saf C# oyun mantığı Unity sahnesi olmadan da doğrulanabilir' }
+                ]
+            },
+            pool: {
+                ms: '0.02ms',
+                en: [
+                    { tag: '[OBJECTPOOL]', cls: 'text-sky-300', msg: 'Pre-warmed projectiles, floating damage text, coins & VFX particles' },
+                    { tag: '[MEMORY]', cls: 'text-emerald-300', msg: 'Zero Instantiate/Destroy GC spikes on mid-tier mobile devices' },
+                    { tag: '[BUDGET]', cls: 'text-gray-300', msg: 'Fixed capacity cap with clean OnGet/OnRelease state resets' }
+                ],
+                tr: [
+                    { tag: '[OBJECTPOOL]', cls: 'text-sky-300', msg: 'Mermiler, hasar sayıları, altınlar ve VFX efektleri ön yüklemelidir' },
+                    { tag: '[BELLEK]', cls: 'text-emerald-300', msg: 'Orta segment mobil cihazlarda Instantiate/Destroy takılmalarını önler' },
+                    { tag: '[BÜTÇE]', cls: 'text-gray-300', msg: 'Sabit kapasite ve temiz OnGet/OnRelease sıfırlamalarıyla çalışır' }
+                ]
+            },
+            view: {
+                ms: '0.05ms',
+                en: [
+                    { tag: '[VIEW/UI]', cls: 'text-teal-300', msg: 'HUD & Audio react passively without polling every frame in Update()' },
+                    { tag: '[GAME FEEL]', cls: 'text-emerald-300', msg: 'Subtle hitstop, trauma camera shake & eased scale punches synced cleanly' },
+                    { tag: '[TARGET]', cls: 'text-sky-300', msg: 'Smooth 60 FPS stability across mobile and WebGL builds' }
+                ],
+                tr: [
+                    { tag: '[VIEW/UI]', cls: 'text-teal-300', msg: 'HUD ve ses, Update() içinde tarama yapmadan olaylara tepki verir' },
+                    { tag: '[GAME FEEL]', cls: 'text-emerald-300', msg: 'Hitstop, sarsıntı ve animasyon tepkileri akıcı biçimde senkronlanır' },
+                    { tag: '[HEDEF]', cls: 'text-sky-300', msg: 'Mobil ve WebGL derlemelerinde kararlı 60 FPS akıcılık' }
+                ]
+            }
+        };
+
+        function clearArchSimAnimations() {
+            archSimTimers.forEach(t => clearTimeout(t));
+            archSimTimers = [];
+            archSimFrameIds.forEach(id => cancelAnimationFrame(id));
+            archSimFrameIds = [];
+            document.querySelectorAll('.arch-node').forEach(n => n.classList.remove('is-active'));
+            document.querySelectorAll('.arch-flow-line').forEach(l => l.classList.remove('is-boosted'));
+            const sigA = document.getElementById('arch-sig-a');
+            const sigB = document.getElementById('arch-sig-b');
+            if (sigA) sigA.setAttribute('opacity', '0');
+            if (sigB) sigB.setAttribute('opacity', '0');
+        }
+
+        function animateSignalPath(dotId, pathId, color, duration, delay) {
+            const dot = document.getElementById(dotId);
+            const path = document.getElementById(pathId);
+            if (!dot || !path || typeof path.getTotalLength !== 'function') return;
+            const totalLen = path.getTotalLength();
+
+            const timer = setTimeout(() => {
+                dot.setAttribute('fill', color);
+                dot.setAttribute('opacity', '1');
+                const start = performance.now();
+                function step(now) {
+                    const p = Math.min((now - start) / duration, 1);
+                    const pt = path.getPointAtLength(totalLen * p);
+                    dot.setAttribute('cx', pt.x.toFixed(1));
+                    dot.setAttribute('cy', pt.y.toFixed(1));
+                    if (p < 1) {
+                        const rafId = requestAnimationFrame(step);
+                        archSimFrameIds.push(rafId);
+                    } else {
+                        dot.setAttribute('opacity', '0');
+                    }
+                }
+                const firstRaf = requestAnimationFrame(step);
+                archSimFrameIds.push(firstRaf);
+            }, delay);
+            archSimTimers.push(timer);
+        }
+
+        function renderArchConsole() {
+            const container = document.getElementById('arch-console-lines');
+            if (!container) return;
+            const isTr = currentLang === 'tr';
+            let entry;
+            if (activeArchSim.kind === 'node' && archNodeDetails[activeArchSim.mode]) {
+                entry = archNodeDetails[activeArchSim.mode];
+            } else {
+                entry = archSimScenarios[activeArchSim.mode] || archSimScenarios.fireball;
+            }
+            const lines = isTr ? entry.tr : entry.en;
+            const msEl = document.getElementById('arch-ms-pill');
+            if (msEl) msEl.textContent = entry.ms || '0.06ms';
+
+            container.innerHTML = lines.map(line =>
+                `<div class="flex items-start gap-2"><span class="${line.cls} font-bold shrink-0">${line.tag}</span><span class="text-gray-300 break-words">${line.msg}</span></div>`
+            ).join('');
+
+            document.querySelectorAll('[data-sim-btn]').forEach(btn => {
+                const isSelected = activeArchSim.kind === 'preset' && btn.getAttribute('data-sim-btn') === activeArchSim.mode;
+                btn.classList.toggle('bg-emerald-500/15', isSelected);
+                btn.classList.toggle('border-emerald-500/40', isSelected);
+                btn.classList.toggle('text-emerald-300', isSelected);
+                btn.classList.toggle('bg-dark-950/90', !isSelected);
+                btn.classList.toggle('border-white/10', !isSelected);
+                btn.classList.toggle('text-gray-300', !isSelected);
+            });
+        }
+
+        function triggerArchSim(mode) {
+            const scenario = archSimScenarios[mode];
+            if (!scenario) return;
+            activeArchSim = { mode, kind: 'preset' };
+            renderArchConsole();
+            clearArchSimAnimations();
+
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            scenario.flows.forEach(fid => document.getElementById(fid)?.classList.add('is-boosted'));
+
+            if (reduced) {
+                scenario.nodes.forEach(nid => document.getElementById(`arch-node-${nid}`)?.classList.add('is-active'));
+                return;
+            }
+
+            const pulseNode = (nid, delay, dur = 420) => {
+                const t1 = setTimeout(() => {
+                    document.getElementById(`arch-node-${nid}`)?.classList.add('is-active');
+                    const t2 = setTimeout(() => {
+                        document.getElementById(`arch-node-${nid}`)?.classList.remove('is-active');
+                    }, dur);
+                    archSimTimers.push(t2);
+                }, delay);
+                archSimTimers.push(t1);
+            };
+
+            pulseNode('input', 0, 320);
+            animateSignalPath('arch-sig-a', 'flow-in-bus', scenario.sigAColor, 240, 20);
+            pulseNode('bus', 220, 420);
+            animateSignalPath('arch-sig-a', 'flow-bus-fsm', scenario.sigAColor, 280, 260);
+            pulseNode('fsm', 480, 400);
+            animateSignalPath('arch-sig-a', 'flow-fsm-view', scenario.sigAColor, 240, 560);
+
+            if (scenario.nodes.includes('pool')) {
+                animateSignalPath('arch-sig-b', 'flow-bus-pool', scenario.sigBColor, 280, 260);
+                pulseNode('pool', 480, 400);
+                animateSignalPath('arch-sig-b', 'flow-pool-view', scenario.sigBColor, 240, 560);
+            }
+            pulseNode('view', 760, 500);
+
+            const resetTimer = setTimeout(() => {
+                document.querySelectorAll('.arch-flow-line').forEach(l => l.classList.remove('is-boosted'));
+            }, 1250);
+            archSimTimers.push(resetTimer);
+        }
+
+        function triggerArchNode(nodeKey) {
+            if (!archNodeDetails[nodeKey]) return;
+            activeArchSim = { mode: nodeKey, kind: 'node' };
+            renderArchConsole();
+            clearArchSimAnimations();
+            const nodeEl = document.getElementById(`arch-node-${nodeKey}`);
+            if (nodeEl) {
+                nodeEl.classList.add('is-active');
+                const t = setTimeout(() => nodeEl.classList.remove('is-active'), 1100);
+                archSimTimers.push(t);
+            }
+        }
+
+        /* =========================================================
            3. MODAL & LIGHTBOX SYSTEM
            ========================================================= */
         let currentLightboxImages = [];
         let currentLightboxIndex = 0;
         const modalElement = document.getElementById('dynamic-modal');
 
-        function openModal(id, preserveVideo = false) {
+        function openModal(id, preserveVideo = false, syncHash = true) {
             const data = projectData[id];
             if (!data) return;
             currentOpenModalId = id;
@@ -2012,6 +2523,30 @@
             document.getElementById('modal-subtitle').innerText = subtitle;
             document.getElementById('modal-desc').innerHTML = desc;
             document.getElementById('modal-links').innerHTML = localizeModalLinks(data.links);
+
+            const metaEl = document.getElementById('modal-meta');
+            const meta = projectMeta[id];
+            if (metaEl && meta) {
+                const roleLabel = (uiTranslations[currentLang] && uiTranslations[currentLang]['modal.roleLabel']) || 'Role';
+                const roleText = currentLang === 'tr' ? meta.roleTr : meta.roleEn;
+                const stackHtml = meta.stack.map(tag =>
+                    `<span class="px-2 py-0.5 rounded-md bg-dark-950/90 border border-white/10 text-[10px] sm:text-[11px] font-mono text-gray-300">${tag}</span>`
+                ).join('');
+                metaEl.innerHTML = `<span class="px-2.5 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[10px] sm:text-[11px] font-mono font-bold text-emerald-300">${roleLabel}: ${roleText}</span>${stackHtml}`;
+                metaEl.classList.remove('hidden');
+                metaEl.classList.add('flex');
+            } else if (metaEl) {
+                metaEl.innerHTML = '';
+                metaEl.classList.add('hidden');
+                metaEl.classList.remove('flex');
+            }
+
+            if (syncHash) {
+                const slug = projectSlugs[id] || id;
+                if (window.location.hash !== '#' + slug) {
+                    try { history.replaceState(null, '', '#' + slug); } catch (e) {}
+                }
+            }
 
             if (!preserveVideo) {
                 const videoContainer = document.getElementById('modal-video-container');
@@ -2034,7 +2569,7 @@
                 } else {
                     galleryWrapper.classList.remove('hidden');
                     currentLightboxImages.forEach((imgSrc, index) => {
-                        gallery.innerHTML += `<img src="${imgSrc}" class="rounded-xl object-cover h-32 w-full border border-white/10 cursor-pointer hover:border-emerald-500 hover:scale-105 transition-all duration-300" onclick="openLightbox(${index})" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=Preview'" alt="Screenshot" loading="lazy">`;
+                        gallery.innerHTML += `<img src="${imgSrc}" class="rounded-xl object-cover h-24 sm:h-32 w-full border border-white/10 cursor-pointer hover:border-emerald-500 hover:scale-105 transition-all duration-300" onclick="openLightbox(${index})" onerror="this.src='https://placehold.co/800x450/111827/10b981?text=Preview'" alt="Screenshot" loading="lazy">`;
                     });
                 }
 
@@ -2044,8 +2579,14 @@
             }
         }
 
-        function closeModal() {
+        function closeModal(clearHash = true) {
             currentOpenModalId = null;
+            if (clearHash) {
+                const rawHash = window.location.hash.replace(/^#/, '').toLowerCase();
+                if (rawHash && (slugToProjectId[rawHash] || projectData[rawHash])) {
+                    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) {}
+                }
+            }
             modalElement.classList.add('opacity-0');
             setTimeout(() => {
                 modalElement.classList.add('hidden');
@@ -2054,10 +2595,47 @@
             }, 250);
         }
 
+        function handleHashRoute() {
+            const raw = window.location.hash.replace(/^#/, '').trim();
+            if (!raw) return;
+            const targetId = slugToProjectId[raw.toLowerCase()] || (projectData[raw] ? raw : null);
+            if (targetId && targetId !== currentOpenModalId) {
+                openModal(targetId, false, false);
+            }
+        }
+
+        function copyProjectLink() {
+            const url = window.location.href;
+            const msg = currentLang === 'tr' ? 'Proje bağlantısı kopyalandı!' : 'Project link copied!';
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(url).then(() => showToast(msg));
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = url;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(msg);
+            }
+        }
+
+        function updateLightboxCounter() {
+            const counter = document.getElementById('lightbox-counter');
+            if (!counter) return;
+            if (currentLightboxImages.length <= 1) {
+                counter.classList.add('hidden');
+            } else {
+                counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxImages.length}`;
+                counter.classList.remove('hidden');
+            }
+        }
+
         function openLightbox(index) {
             currentLightboxIndex = index;
             const lb = document.getElementById('lightbox');
             document.getElementById('lightbox-img').src = currentLightboxImages[currentLightboxIndex];
+            updateLightboxCounter();
             lb.classList.remove('hidden');
             setTimeout(() => lb.classList.remove('opacity-0'), 10);
         }
@@ -2072,7 +2650,52 @@
             if (!currentLightboxImages.length) return;
             currentLightboxIndex = (currentLightboxIndex + dir + currentLightboxImages.length) % currentLightboxImages.length;
             document.getElementById('lightbox-img').src = currentLightboxImages[currentLightboxIndex];
+            updateLightboxCounter();
         }
+
+        let lbTouchStartX = 0;
+        let lbTouchStartY = 0;
+        const lightboxEl = document.getElementById('lightbox');
+        if (lightboxEl) {
+            lightboxEl.addEventListener('touchstart', (e) => {
+                if (e.changedTouches && e.changedTouches[0]) {
+                    lbTouchStartX = e.changedTouches[0].clientX;
+                    lbTouchStartY = e.changedTouches[0].clientY;
+                }
+            }, { passive: true });
+            lightboxEl.addEventListener('touchend', (e) => {
+                if (!e.changedTouches || !e.changedTouches[0]) return;
+                const dx = e.changedTouches[0].clientX - lbTouchStartX;
+                const dy = e.changedTouches[0].clientY - lbTouchStartY;
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+                    changeLightboxImage(dx < 0 ? 1 : -1);
+                }
+            }, { passive: true });
+        }
+
+        function closeCvMenus() {
+            document.querySelectorAll('.cv-menu').forEach(menu => menu.classList.add('hidden'));
+            document.querySelectorAll('[data-cv-dropdown] button').forEach(btn => btn.setAttribute('aria-expanded', 'false'));
+        }
+
+        function toggleCvMenu(menuId, e) {
+            if (e) e.stopPropagation();
+            const target = document.getElementById(menuId);
+            if (!target) return;
+            const willOpen = target.classList.contains('hidden');
+            closeCvMenus();
+            if (willOpen) {
+                target.classList.remove('hidden');
+                const btn = target.parentElement?.querySelector('button');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('[data-cv-dropdown]')) {
+                closeCvMenus();
+            }
+        });
 
         /* =========================================================
            4. UNITY WIREFRAME / COLLIDER MODE & TOAST HUD
@@ -2143,6 +2766,8 @@
                 { type: 'Eylem', title: 'Dili Değiştir (EN / TR)', sub: 'English arayüze geç', action: () => setLanguage('en', true) },
                 { type: 'Eylem', title: 'Unity Collider Gizmo Aç/Kapat', sub: 'Sayfa yerleşimi BoxCollider boyutlarını incele', action: () => toggleWireframe() },
                 { type: 'Eylem', title: 'E-posta Adresini Kopyala', sub: 'ertasolcay@hotmail.com', action: () => copyEmail() },
+                { type: 'CV / PDF', title: 'Game Developer CV Aç (PDF)', sub: 'Olcay Ertaşmış • İngilizce Özgeçmiş', action: () => window.open('CV/Olcay-Ertasmis-Game-Developer-Resume.pdf', '_blank', 'noopener,noreferrer') },
+                { type: 'CV / PDF', title: 'Bilgisayar Mühendisi CV Aç (PDF)', sub: 'Olcay Ertaşmış • İngilizce Özgeçmiş', action: () => window.open('CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf', '_blank', 'noopener,noreferrer') },
                 { type: 'Dış Link', title: 'GitHub Profilini Aç', sub: 'github.com/olcayertasmis', action: () => window.open('https://github.com/olcayertasmis', '_blank', 'noopener,noreferrer') },
                 { type: 'Dış Link', title: 'LinkedIn Profilini Aç', sub: 'linkedin.com/in/olcayertasmis', action: () => window.open('https://www.linkedin.com/in/olcayertasmis/', '_blank', 'noopener,noreferrer') }
             ] : [
@@ -2154,9 +2779,86 @@
                 { type: 'Action', title: 'Switch Language (TR / EN)', sub: 'Switch interface to Türkçe', action: () => setLanguage('tr', true) },
                 { type: 'Action', title: 'Toggle Unity Collider Gizmos', sub: 'Inspect layout BoxColliders & dimensions', action: () => toggleWireframe() },
                 { type: 'Action', title: 'Copy Email Address', sub: 'ertasolcay@hotmail.com', action: () => copyEmail() },
+                { type: 'Resume', title: 'Open Game Developer Resume (PDF)', sub: 'CV/Olcay-Ertasmis-Game-Developer-Resume.pdf', action: () => window.open('CV/Olcay-Ertasmis-Game-Developer-Resume.pdf', '_blank', 'noopener,noreferrer') },
+                { type: 'Resume', title: 'Open Computer Engineer Resume (PDF)', sub: 'CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf', action: () => window.open('CV/Olcay-Ertasmis-Computer-Engineer-Resume.pdf', '_blank', 'noopener,noreferrer') },
                 { type: 'External', title: 'Open GitHub Profile', sub: 'github.com/olcayertasmis', action: () => window.open('https://github.com/olcayertasmis', '_blank', 'noopener,noreferrer') },
                 { type: 'External', title: 'Open LinkedIn Profile', sub: 'linkedin.com/in/olcayertasmis', action: () => window.open('https://www.linkedin.com/in/olcayertasmis/', '_blank', 'noopener,noreferrer') }
             ];
+
+        const projectSlugs = {
+            'modal-arcadev2': 'my-arcade-center-v2',
+            'modal-arcade': 'my-arcade-center',
+            'modal-planet': 'planet-explorer',
+            'modal-ballblasting': 'ball-blasting',
+            'modal-hunel': 'hunel-qa',
+            'modal-nokorpg': 'noko-rpg',
+            'modal-seataway': 'seat-away',
+            'modal-yolleliho': 'yolleliho',
+            'modal-hexaclash': 'hexa-clash',
+            'modal-minifarm': 'mini-farm',
+            'modal-match3': 'match-3',
+            'modal-shooter': 'shooter-game',
+            'modal-geodash': 'geometry-dash',
+            'modal-painthit': 'paint-hit',
+            'modal-bootcamp': 'bootcamp-u46',
+            'modal-fishmaster': 'the-fish-master',
+            'modal-netcode': 'netcode-ngo',
+            'modal-colorchange': 'color-change',
+            'modal-zigzag': 'zigzag',
+            'modal-egerobot': 'safety-simulator',
+            'modal-armed': 'ar-medicine-quiz',
+            'modal-countmasters': 'count-masters',
+            'modal-rts': 'rts-mechanics',
+            'modal-magarajam': 'magara-jam-5',
+            'modal-savethebaby': 'save-the-baby',
+            'modal-bridgemp': 'bridge-race-mp',
+            'modal-atmrush': 'atm-rush',
+            'modal-throwing': 'throwing-proto',
+            'modal-bridgerace': 'bridge-race-proto',
+            'modal-zindhu': 'zindhu',
+            'modal-hellsnightmare': 'hells-nightmare',
+            'modal-carhyper': 'car-hyper-casual',
+            'modal-myplatform': 'my-platform',
+            'modal-firstninja': 'first-game-ninja'
+        };
+        const slugToProjectId = Object.fromEntries(Object.entries(projectSlugs).map(([k, v]) => [v, k]));
+
+        const projectMeta = {
+            'modal-arcadev2': { roleEn: 'Game Developer • Systems & Live-Ops', roleTr: 'Oyun Geliştirici • Sistem & Live-Ops', stack: ['Unity', 'C#', 'Nakama Server', 'Satori Flags', 'Map Editor'] },
+            'modal-arcade': { roleEn: 'Game Developer • Core & WebGL Lead', roleTr: 'Oyun Geliştirici • Çekirdek & WebGL', stack: ['Unity', 'C#', 'Firebase Remote Config', 'WebGL', 'Mobile'] },
+            'modal-planet': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', 'Enemy AI', 'Mobile 3D'] },
+            'modal-ballblasting': { roleEn: 'Solo Indie Developer', roleTr: 'Bağımsız Geliştirici', stack: ['Unity', 'C#', 'Google Play Services', 'AdMob', 'IAP'] },
+            'modal-hunel': { roleEn: 'QA & Test Lead', roleTr: 'QA & Test Lideri', stack: ['QA Operations', 'Bug Tracking', 'Steam / PC'] },
+            'modal-nokorpg': { roleEn: 'Solo Gameplay & Systems Prototype', roleTr: 'Tek Kişilik Gameplay Prototipi', stack: ['C#', 'Action-RPG', 'Skills & Upgrades', 'Mobile'] },
+            'modal-seataway': { roleEn: 'Architecture Assessment', roleTr: 'Mimari Değerlendirme', stack: ['Unity', 'C#', 'EventBus', 'Observer Pattern', 'SOLID'] },
+            'modal-yolleliho': { roleEn: 'Freelance Game Developer', roleTr: 'Freelance Oyun Geliştirici', stack: ['Unity', 'C#', 'Physics', 'Full-Cycle'] },
+            'modal-hexaclash': { roleEn: 'Systems Assessment', roleTr: 'Sistem Değerlendirmesi', stack: ['Unity', 'C#', 'Hex Grid Math', 'Puzzle'] },
+            'modal-minifarm': { roleEn: 'Systems Assessment', roleTr: 'Sistem Değerlendirmesi', stack: ['Unity', 'C#', 'JSON Save/Load', 'Inventory'] },
+            'modal-match3': { roleEn: 'Technical Hiring Case', roleTr: 'İşe Alım Test Case', stack: ['Unity', 'C#', 'Object Pooling', '2D Matrix'] },
+            'modal-shooter': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Gunplay', 'Camera Feel'] },
+            'modal-geodash': { roleEn: '3-Day Speed Prototype', roleTr: '3 Günlük Hız Prototipi', stack: ['Unity', 'C#', 'Rhythm Physics', 'Collision'] },
+            'modal-painthit': { roleEn: 'Solo Indie Developer', roleTr: 'Bağımsız Geliştirici', stack: ['Unity', 'C#', 'AdMob Mediation', 'Google Play'] },
+            'modal-bootcamp': { roleEn: 'Unity Developer (Team Sprint)', roleTr: 'Unity Geliştirici (Takım)', stack: ['Unity', 'C#', 'Team Sprint', 'Gameplay'] },
+            'modal-fishmaster': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Rope Physics', 'Hypercasual'] },
+            'modal-netcode': { roleEn: 'Multiplayer R&D', roleTr: 'Çok Oyunculu Ar-Ge', stack: ['Unity', 'C#', 'Netcode (NGO)', 'Client-Server'] },
+            'modal-colorchange': { roleEn: 'Solo Developer', roleTr: 'Tek Kişilik Proje', stack: ['Unity', 'C#', 'State Logic', 'Particles'] },
+            'modal-zigzag': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Procedural Spawning'] },
+            'modal-egerobot': { roleEn: 'Unity VR/AR Intern', roleTr: 'Unity VR/AR Stajyeri', stack: ['Unity', 'C#', '3D Simulation', 'Branching Scenarios'] },
+            'modal-armed': { roleEn: 'AR Developer', roleTr: 'AR Geliştirici', stack: ['Unity', 'C#', 'AR Foundation', '3D Education'] },
+            'modal-countmasters': { roleEn: 'Mechanics Programmer', roleTr: 'Mekanik Programcısı', stack: ['Unity', 'C#', 'Crowd Swarm', 'Math Gates'] },
+            'modal-rts': { roleEn: 'Gameplay R&D', roleTr: 'Oynanış Ar-Ge', stack: ['Unity', 'C#', 'NavMesh', 'Marquee Selection'] },
+            'modal-magarajam': { roleEn: 'Game Jam Developer (72h)', roleTr: 'Game Jam Geliştirici (72sa)', stack: ['Unity', 'C#', 'Combat', 'Level Design'] },
+            'modal-savethebaby': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', '2D/3D Physics', 'Prototyping'] },
+            'modal-bridgemp': { roleEn: 'Multiplayer Programmer', roleTr: 'Çok Oyunculu Programcı', stack: ['Unity', 'C#', 'Photon Fusion', 'PlayFab'] },
+            'modal-atmrush': { roleEn: 'Mechanics Programmer', roleTr: 'Mekanik Programcısı', stack: ['Unity', 'C#', 'Stacking Follower', 'Path'] },
+            'modal-throwing': { roleEn: 'Game Developer Intern', roleTr: 'Oyun Geliştirici Stajyeri', stack: ['Unity', 'C#', 'Projectile Trajectory', 'Physics'] },
+            'modal-bridgerace': { roleEn: 'AI & Gameplay Programmer', roleTr: 'Yapay Zekâ Programcısı', stack: ['Unity', 'C#', 'NavMesh AI', 'Path Building'] },
+            'modal-zindhu': { roleEn: 'Game Jam Developer', roleTr: 'Game Jam Geliştirici', stack: ['Unity', 'C#', 'Touch Controls', 'Hypercasual'] },
+            'modal-hellsnightmare': { roleEn: 'Game Jam Developer (72h)', roleTr: 'Game Jam Geliştirici (72sa)', stack: ['Unity', 'C#', '2.5D Combat', 'Itch.io'] },
+            'modal-carhyper': { roleEn: 'Gameplay Programmer', roleTr: 'Oynanış Programcısı', stack: ['Unity', 'C#', 'Vehicle Physics', 'Drift'] },
+            'modal-myplatform': { roleEn: '2D Systems Programmer', roleTr: '2D Sistem Programcısı', stack: ['Unity', 'C#', 'Raycast Physics', 'FSM'] },
+            'modal-firstninja': { roleEn: 'Origin Indie Project', roleTr: 'İlk Unity Projesi', stack: ['Unity', 'C#', '2D Platformer', 'Game Loop'] }
+        };
 
             const projects = Object.entries(projectData).map(([id, data]) => {
                 const trData = isTr ? projectTranslationsTr[id] : null;
@@ -2268,6 +2970,7 @@
             }
 
             if (e.key === 'Escape') {
+                closeCvMenus();
                 if (!document.getElementById('lightbox').classList.contains('hidden')) closeLightbox();
                 else if (!modalElement.classList.contains('hidden')) closeModal();
             }
@@ -2308,11 +3011,35 @@
         }
 
         /* =========================================================
-           7. SCROLL PROGRESS + TIMELINE LASER FILL
+           7. SCROLL PROGRESS + TIMELINE LASER FILL + SCROLLSPY
            ========================================================= */
+        const spySectionIds = ['about', 'skills', 'experience', 'projects', 'education'];
+
+        function updateScrollSpy() {
+            const offset = 160;
+            const scrollY = (window.scrollY || document.documentElement.scrollTop) + offset;
+            let activeId = spySectionIds[0];
+
+            for (const id of spySectionIds) {
+                const sec = document.getElementById(id);
+                if (sec && sec.offsetTop <= scrollY) {
+                    activeId = id;
+                }
+            }
+
+            if ((window.innerHeight + (window.scrollY || document.documentElement.scrollTop)) >= document.documentElement.scrollHeight - 40) {
+                activeId = 'education';
+            }
+
+            document.querySelectorAll('[data-nav-target]').forEach(link => {
+                const match = link.getAttribute('data-nav-target') === activeId;
+                link.classList.toggle('is-active', match);
+            });
+        }
+
         function handleScroll() {
             const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
-            const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const docHeight = Math.max(1, document.documentElement.scrollHeight - document.documentElement.clientHeight);
             document.getElementById('scroll-progress').style.width = `${(scrollTop / docHeight) * 100}%`;
 
             // Experience Timeline Laser Fill
@@ -2324,8 +3051,20 @@
                 const progress = Math.min(Math.max((triggerPoint - rect.top) / rect.height, 0), 1);
                 fill.style.height = `${progress * 100}%`;
             }
+
+            updateScrollSpy();
         }
-        window.addEventListener('scroll', handleScroll, { passive: true });
+
+        let scrollTicking = false;
+        window.addEventListener('scroll', () => {
+            if (!scrollTicking) {
+                scrollTicking = true;
+                requestAnimationFrame(() => {
+                    handleScroll();
+                    scrollTicking = false;
+                });
+            }
+        }, { passive: true });
 
         /* =========================================================
            8. 3D UNITY VIEWPORT & TRANSFORM GIZMO CANVAS + FPS HUD
@@ -2346,12 +3085,18 @@
         }
         window.addEventListener('resize', resizeViewport);
 
-        window.addEventListener('mousemove', (e) => {
-            spotlight.style.setProperty('--mouse-x', `${e.clientX}px`);
-            spotlight.style.setProperty('--mouse-y', `${e.clientY}px`);
-            mouseNorm.x = (e.clientX / vw - 0.5) * 2;
-            mouseNorm.y = (e.clientY / vh - 0.5) * 2;
-        });
+        const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let viewportRafId = null;
+
+        if (!isCoarsePointer) {
+            window.addEventListener('mousemove', (e) => {
+                spotlight.style.setProperty('--mouse-x', `${e.clientX}px`);
+                spotlight.style.setProperty('--mouse-y', `${e.clientY}px`);
+                mouseNorm.x = (e.clientX / vw - 0.5) * 2;
+                mouseNorm.y = (e.clientY / vh - 0.5) * 2;
+            });
+        }
 
         /* 3D Math Helpers */
         function rotY(p, a) {
@@ -2476,11 +3221,6 @@
             // X (Red), Y (Green), Z (Blue) Transform Axes
             const axisLen = vw > 768 ? 72 : 48;
             const origin = project({ x: 0, y: 0, z: 0 }, gizmoX, gizmoY, 450);
-            const axes = [
-                { vec: { x: axisLen, y: 0, z: 0 }, color: `rgba(239, 68, 68, ${gizmoOpacity})`, label: 'X' },
-                { vec: { x: 0, y: -axisLen, z: 0 }, color: `rgba(16, 185, 129, ${gizmoOpacity})`, label: 'Y' },
-                { vec: { x: 0, y: 0, z: axisLen }, color: `rgba(59, 130, 246, ${gizmoOpacity})`, label: 'Z' }
-            ];
             axes.forEach(axis => {
                 const rotated = rotX(rotY(axis.vec, ay), ax);
                 const end = project(rotated, gizmoX, gizmoY, 450);
@@ -2517,18 +3257,42 @@
                 }
             });
 
-            requestAnimationFrame(render3DViewport);
+            if (!document.hidden && !prefersReducedMotion) {
+                viewportRafId = requestAnimationFrame(render3DViewport);
+            } else {
+                viewportRafId = null;
+            }
         }
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (viewportRafId) {
+                    cancelAnimationFrame(viewportRafId);
+                    viewportRafId = null;
+                }
+            } else if (!prefersReducedMotion && !viewportRafId) {
+                lastFrameTime = performance.now();
+                viewportRafId = requestAnimationFrame(render3DViewport);
+            }
+        });
 
         /* =========================================================
            9. BOOTSTRAP APPLICATION
            ========================================================= */
+        window.addEventListener('hashchange', handleHashRoute);
+
         document.addEventListener('DOMContentLoaded', () => {
             setLanguage(currentLang, false);
             animateCounters();
             resizeViewport();
             handleScroll();
-            requestAnimationFrame(render3DViewport);
+            handleHashRoute();
+
+            if (prefersReducedMotion) {
+                render3DViewport(performance.now());
+            } else {
+                viewportRafId = requestAnimationFrame(render3DViewport);
+            }
 
             // Reveal Observer
             const revealObs = new IntersectionObserver((entries, obs) => {
