@@ -1037,6 +1037,7 @@
 
                     <div id="modal-video-container" class="aspect-video bg-black rounded-2xl mb-8 overflow-hidden hidden border border-white/10 shadow-2xl">
                         <iframe id="modal-video" class="w-full h-full" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        <video id="modal-video-mp4" class="w-full h-full object-contain hidden" controls playsinline muted autoplay loop></video>
                     </div>
 
                     <div id="modal-desc" class="mb-8 leading-relaxed text-gray-300 text-sm sm:text-base space-y-4"></div>
@@ -1115,6 +1116,14 @@
                 videoUrl: "",
                 links: ``,
                 images: []
+            },
+            'modal-nokorpg': {
+                title: "Noko RPG",
+                subtitle: "Noko Games Test Case | May 2026",
+                desc: "3D top-down Action-RPG technical assessment built in Unity 6 & URP with clean modular C# architecture. Features EventBus decoupling, Strategy-driven Mage skills (Fireball Meteor Rain, Freeze AoE, Arcane Shield), object-pooled enemies, VFX & magnetic gold drops, centralized hit-stop and Perlin camera trauma, procedural ambient + pooled SFX, and ACES/Bloom post-processing.",
+                videoUrl: "Videos/NokoRPG/gameplay_showcase.mp4",
+                links: `<a href="https://github.com/olcayertasmis/NokoGamesRPGGameCase" target="_blank" rel="noopener noreferrer" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-400 text-black font-mono font-bold rounded-xl text-xs transition-all shadow-md">View GitHub Repository →</a>`,
+                images: ["Images/NokoRPG/ss1.jpg", "Images/NokoRPG/ss2.jpg", "Images/NokoRPG/ss3.jpg", "Images/NokoRPG/ss4.jpg", "Images/NokoRPG/ss5.jpg", "Images/NokoRPG/ss6.jpg"]
             },
             'modal-seataway': {
                 title: "Seat Away",
@@ -1344,6 +1353,7 @@
         };
 
         const vaultCatalog = [
+            { id: 'modal-nokorpg', name: 'Noko RPG', date: 'May 2026', badge: 'Noko Games Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/NokoRPG/cover.jpg', cta: 'Details & Code →', summary: '3D Action-RPG test case featuring Strategy-pattern Mage skills, EventBus decoupling, pooled VFX/loot magnetism, and URP polish.' },
             { id: 'modal-seataway', name: 'Seat Away', date: 'Apr 2026', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/SeatAway/cover.jpg', cta: 'Details & Code →', summary: 'Technical assessment project demonstrating Observer Pattern and Event-Driven architecture.' },
             { id: 'modal-yolleliho', name: 'Yolleliho', date: 'Nov 2025', badge: 'Freelance', badgeColor: 'bg-emerald-600/90', cat: 'proto', cover: 'Images/Yolleliho/cover.jpg', cta: 'Details & Media →', summary: 'Commercial freelance project involving full-cycle game development and mechanics implementation.' },
             { id: 'modal-hexaclash', name: 'Hexa Clash', date: 'Apr 2025', badge: 'Test Case', badgeColor: 'bg-teal-600/90', cat: 'testcase', cover: 'Images/HexaClash/cover.jpg', cta: 'Details & Code →', summary: 'Fast-paced test case project focusing on Hex grid mechanics and dynamic interactions.' },
@@ -1498,11 +1508,34 @@
 
             const videoContainer = document.getElementById('modal-video-container');
             const videoIframe = document.getElementById('modal-video');
+            const videoMp4 = document.getElementById('modal-video-mp4');
             if (data.videoUrl) {
-                videoIframe.src = data.videoUrl;
+                if (data.videoUrl.toLowerCase().endsWith('.mp4')) {
+                    videoIframe.src = "";
+                    videoIframe.classList.add('hidden');
+                    videoMp4.src = data.videoUrl;
+                    videoMp4.classList.remove('hidden');
+                    videoMp4.play().catch(() => {});
+                } else {
+                    if (videoMp4) {
+                        videoMp4.pause();
+                        videoMp4.removeAttribute('src');
+                        videoMp4.load();
+                        videoMp4.classList.add('hidden');
+                    }
+                    videoIframe.classList.remove('hidden');
+                    videoIframe.src = data.videoUrl;
+                }
                 videoContainer.classList.remove('hidden');
             } else {
                 videoIframe.src = "";
+                videoIframe.classList.remove('hidden');
+                if (videoMp4) {
+                    videoMp4.pause();
+                    videoMp4.removeAttribute('src');
+                    videoMp4.load();
+                    videoMp4.classList.add('hidden');
+                }
                 videoContainer.classList.add('hidden');
             }
 
@@ -1531,6 +1564,12 @@
                 modalElement.classList.add('hidden');
                 document.body.classList.remove('modal-open');
                 document.getElementById('modal-video').src = "";
+                const videoMp4 = document.getElementById('modal-video-mp4');
+                if (videoMp4) {
+                    videoMp4.pause();
+                    videoMp4.removeAttribute('src');
+                    videoMp4.load();
+                }
             }, 250);
         }
 
